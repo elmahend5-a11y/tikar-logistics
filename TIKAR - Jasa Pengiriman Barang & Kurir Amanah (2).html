@@ -1,0 +1,2719 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>TIKAR — Jasa Pengiriman Barang & Kurir Amanah Desa & Kota</title>
+  <meta name="description" content="TIKAR adalah layanan jasa pengiriman barang, paket, dokumen, makanan, dan titip belanja yang amanah, ramah, dan terpercaya untuk masyarakat pedesaan maupun perkotaan. Tenang Bae, Insya Allah Kami Amanah dan Ramah." />
+  <meta name="keywords" content="TIKAR, jasa pengiriman barang, kurir desa, ekspedisi lokal, jasa titip belanja, antar jemput barang, kurir amanah" />
+  <meta name="author" content="TIKAR Ekspedisi & Kurir" />
+  <meta property="og:title" content="TIKAR — Tenang Bae, Insya Allah Kami Amanah dan Ramah" />
+  <meta property="og:description" content="Pesan jasa pengiriman paket, dokumen, makanan, dan titip belanja dengan mudah. Pantau status pengiriman secara real-time." />
+  <meta property="og:type" content="website" />
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            maroon: {
+              50: '#FDF2F3',
+              100: '#FCE4E6',
+              200: '#F8C9CE',
+              300: '#F29FA8',
+              400: '#E66877',
+              500: '#D43B4E',
+              600: '#B52236',
+              700: '#8E1627',
+              800: '#6B1018',
+              900: '#4E0B11',
+              950: '#35060A',
+            },
+            cream: {
+              50: '#FFFDF9',
+              100: '#FAF3E8',
+              200: '#F5E6D3',
+              300: '#EAD0B1',
+              400: '#DCB386',
+              500: '#C9935B',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          boxShadow: {
+            'soft': '0 10px 30px -5px rgba(107, 16, 24, 0.08)',
+            'maroon': '0 10px 25px -5px rgba(107, 16, 24, 0.35)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      background-color: #FAF3E8;
+      color: #2A1618;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .woven-pattern {
+      background-color: #6B1018;
+      background-image: 
+        linear-gradient(45deg, rgba(250, 243, 232, 0.04) 25%, transparent 25%), 
+        linear-gradient(-45deg, rgba(250, 243, 232, 0.04) 25%, transparent 25%), 
+        linear-gradient(45deg, transparent 75%, rgba(250, 243, 232, 0.04) 75%), 
+        linear-gradient(-45deg, transparent 75%, rgba(250, 243, 232, 0.04) 75%);
+      background-size: 28px 28px;
+      background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+    }
+    .fade-in {
+      animation: fadeIn 0.28s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #FAF3E8; }
+    ::-webkit-scrollbar-thumb { background: #C9935B; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #6B1018; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-maroon-800 selection:text-white">
+
+  <!-- TOAST / NOTIFICATION CONTAINER (Pengganti alert()) -->
+  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- CUSTOM MODAL DIALOG (Pengganti confirm/prompt) -->
+  <div id="custom-modal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-cream-300 fade-in">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <h3 id="modal-title" class="font-display font-bold text-lg text-maroon-900">Konfirmasi</h3>
+        <button onclick="closeCustomModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-maroon-800 hover:bg-cream-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="text-sm text-gray-700 mb-5 leading-relaxed"></div>
+      <div id="modal-actions" class="flex flex-wrap justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN CONFIG REMINDER BANNER (Muncul halus jika admin belum mengatur kontak/info bisnis) -->
+  <div id="admin-setup-banner" class="hidden bg-amber-50 border-b border-amber-300 text-amber-950 text-xs sm:text-sm py-2 px-4">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <i data-lucide="info" class="w-4 h-4 text-amber-700 shrink-0"></i>
+        <span><strong>Info Pengelola:</strong> Nomor WhatsApp Admin & alamat operasional belum dilengkapi. Silakan atur melalui Dashboard Admin.</span>
+      </div>
+      <button onclick="navigateTo('admin')" class="text-maroon-800 font-semibold underline hover:text-maroon-950 whitespace-nowrap">
+        Buka Pengaturan Admin &rarr;
+      </button>
+    </div>
+  </div>
+
+  <!-- HEADER & NAVBAR -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-cream-300 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+        <!-- Brand Logo -->
+        <button onclick="navigateTo('beranda')" class="flex items-center gap-3 text-left group focus:outline-none">
+          <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden border-2 border-maroon-800 bg-cream-100 shadow-xs shrink-0 flex items-center justify-center">
+            <img id="nav-logo-img" src="1000528115.png" alt="Logo TIKAR" class="w-full h-full object-cover" onerror="handleLogoFallback(this)" />
+          </div>
+          <div>
+            <span class="font-display font-extrabold text-xl sm:text-2xl tracking-tight text-maroon-800 block leading-none">TIKAR</span>
+            <span class="text-[11px] sm:text-xs font-medium text-maroon-700/80 block mt-0.5">Amanah & Ramah</span>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden lg:flex items-center gap-1">
+          <button onclick="navigateTo('beranda')" data-nav="beranda" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-maroon-900 hover:bg-cream-100 transition">Beranda</button>
+          <button onclick="navigateTo('layanan')" data-nav="layanan" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-maroon-900 hover:bg-cream-100 transition">Layanan</button>
+          <button onclick="navigateTo('pesan')" data-nav="pesan" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-maroon-900 hover:bg-cream-100 transition">Pesan Sekarang</button>
+          <button onclick="navigateTo('lacak')" data-nav="lacak" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-maroon-900 hover:bg-cream-100 transition">Lacak Pengiriman</button>
+          <button onclick="navigateTo('kontak')" data-nav="kontak" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-maroon-900 hover:bg-cream-100 transition">Hubungi Kami</button>
+        </nav>
+
+        <!-- Action Buttons & Portal Menu -->
+        <div class="flex items-center gap-2">
+          <button onclick="navigateTo('pesan')" class="hidden sm:inline-flex items-center gap-1.5 bg-maroon-800 hover:bg-maroon-900 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-maroon transition active:scale-95">
+            <i data-lucide="package-plus" class="w-4 h-4"></i>
+            <span>Kirim Barang</span>
+          </button>
+
+          <!-- Portal Staff Dropdown / Button -->
+          <div class="relative">
+            <button onclick="togglePortalMenu()" id="portal-menu-btn" class="inline-flex items-center gap-1.5 bg-cream-100 hover:bg-cream-200 text-maroon-900 border border-cream-300 text-xs sm:text-sm font-semibold px-3 py-2.5 rounded-xl transition">
+              <i data-lucide="shield-check" class="w-4 h-4 text-maroon-800"></i>
+              <span id="portal-btn-label">Portal Staff</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+            </button>
+            <div id="portal-dropdown" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-cream-300 py-2 z-50">
+              <div class="px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-gray-400">Akses Internal TIKAR</div>
+              <button onclick="navigateTo('admin'); togglePortalMenu(false);" class="w-full text-left px-4 py-2.5 text-sm font-medium text-maroon-900 hover:bg-cream-100 flex items-center gap-2.5">
+                <i data-lucide="layout-dashboard" class="w-4 h-4 text-maroon-800"></i>
+                <div>
+                  <div class="font-semibold">Dashboard Admin</div>
+                  <div class="text-[11px] text-gray-500">Kelola pesanan, tarif & kurir</div>
+                </div>
+              </button>
+              <button onclick="navigateTo('kurir'); togglePortalMenu(false);" class="w-full text-left px-4 py-2.5 text-sm font-medium text-maroon-900 hover:bg-cream-100 flex items-center gap-2.5">
+                <i data-lucide="bike" class="w-4 h-4 text-maroon-800"></i>
+                <div>
+                  <div class="font-semibold">Dashboard Kurir</div>
+                  <div class="text-[11px] text-gray-500">Tugas antar & bukti kirim</div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Mobile Hamburger -->
+          <button onclick="toggleMobileMenu()" aria-label="Buka Menu" class="lg:hidden p-2.5 rounded-xl text-maroon-900 hover:bg-cream-100 border border-cream-300">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-cream-200 px-4 pt-3 pb-5 space-y-1.5 shadow-lg">
+      <button onclick="navigateTo('beranda'); toggleMobileMenu(false)" data-nav-mobile="beranda" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-maroon-900 hover:bg-cream-100 flex items-center gap-3">
+        <i data-lucide="home" class="w-4 h-4 text-maroon-800"></i> Beranda
+      </button>
+      <button onclick="navigateTo('layanan'); toggleMobileMenu(false)" data-nav-mobile="layanan" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-maroon-900 hover:bg-cream-100 flex items-center gap-3">
+        <i data-lucide="grid" class="w-4 h-4 text-maroon-800"></i> Daftar Layanan (8 Kategori)
+      </button>
+      <button onclick="navigateTo('pesan'); toggleMobileMenu(false)" data-nav-mobile="pesan" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-maroon-900 hover:bg-cream-100 flex items-center gap-3">
+        <i data-lucide="package-plus" class="w-4 h-4 text-maroon-800"></i> Formulir Pemesanan
+      </button>
+      <button onclick="navigateTo('lacak'); toggleMobileMenu(false)" data-nav-mobile="lacak" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-maroon-900 hover:bg-cream-100 flex items-center gap-3">
+        <i data-lucide="search" class="w-4 h-4 text-maroon-800"></i> Lacak Pengiriman
+      </button>
+      <button onclick="navigateTo('kontak'); toggleMobileMenu(false)" data-nav-mobile="kontak" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-maroon-900 hover:bg-cream-100 flex items-center gap-3">
+        <i data-lucide="phone-call" class="w-4 h-4 text-maroon-800"></i> Hubungi Kami
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main id="app-main" class="flex-1">
+
+    <!-- ==================== 1. HALAMAN BERANDA ==================== -->
+    <section id="view-beranda" class="view-section fade-in">
+      <!-- Hero Banner -->
+      <div class="woven-pattern text-white relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 lg:py-20">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <!-- Left Text Content -->
+            <div class="lg:col-span-7 text-center lg:text-left order-2 lg:order-1">
+              <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-xs border border-white/20 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium text-cream-100 mb-5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Layanan Pengiriman Desa & Perkotaan</span>
+              </div>
+              <h1 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl leading-tight tracking-tight text-white mb-4">
+                Tenang Bae, Insya Allah Kami <span class="text-cream-300 underline decoration-cream-400/60 underline-offset-4">Amanah dan Ramah</span>
+              </h1>
+              <p class="text-cream-100/90 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto lg:mx-0 mb-8">
+                <strong>TIKAR</strong> hadir membantu masyarakat pedesaan hingga perkotaan untuk kirim paket, dokumen, makanan, belanjaan pasar, dan antar jemput barang dengan cepat, jujur, dan terpantau.
+              </p>
+
+              <!-- Primary CTA Buttons -->
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3.5">
+                <button onclick="navigateTo('pesan')" class="inline-flex items-center justify-center gap-2.5 bg-cream-100 hover:bg-white text-maroon-900 font-display font-bold text-base px-7 py-4 rounded-2xl shadow-lg transition transform active:scale-95">
+                  <i data-lucide="send" class="w-5 h-5 text-maroon-800"></i>
+                  <span>Pesan Sekarang</span>
+                </button>
+                <button onclick="navigateTo('lacak')" class="inline-flex items-center justify-center gap-2.5 bg-maroon-950/60 hover:bg-maroon-950 text-white border border-cream-300/40 font-display font-bold text-base px-7 py-4 rounded-2xl transition transform active:scale-95">
+                  <i data-lucide="map-pin" class="w-5 h-5 text-cream-300"></i>
+                  <span>Lacak Pengiriman</span>
+                </button>
+              </div>
+
+              <!-- Quick Trust Badges -->
+              <div class="mt-8 pt-6 border-t border-white/15 grid grid-cols-3 gap-3 text-center lg:text-left">
+                <div>
+                  <div class="font-display font-extrabold text-xl sm:text-2xl text-cream-200">8+</div>
+                  <div class="text-xs text-cream-100/80">Jenis Layanan</div>
+                </div>
+                <div>
+                  <div class="font-display font-extrabold text-xl sm:text-2xl text-cream-200">Real-Time</div>
+                  <div class="text-xs text-cream-100/80">Lacak Nomor Resi</div>
+                </div>
+                <div>
+                  <div class="font-display font-extrabold text-xl sm:text-2xl text-cream-200">Desa & Kota</div>
+                  <div class="text-xs text-cream-100/80">Jangkauan Luas</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Logo Card (Menampilkan logo asli secara utuh tanpa mengubah desain) -->
+            <div class="lg:col-span-5 order-1 lg:order-2 flex justify-center">
+              <div class="w-64 sm:w-80 lg:w-full max-w-sm bg-cream-100 p-3 sm:p-4 rounded-3xl shadow-2xl border-4 border-cream-300/80">
+                <div class="rounded-2xl overflow-hidden bg-cream-200 aspect-square flex items-center justify-center">
+                  <img id="hero-logo-img" src="1000528115.png" alt="Logo Resmi TIKAR - Tenang Bae Insya Allah Kami Amanah dan Ramah" class="w-full h-full object-contain" onerror="handleLogoFallback(this)" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Resi Tracking Bar -->
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 -mt-7 relative z-10">
+        <div class="bg-white rounded-2xl shadow-soft border border-cream-300 p-4 sm:p-6">
+          <form onsubmit="handleQuickTrack(event)" class="flex flex-col sm:flex-row gap-3">
+            <div class="flex-1 relative">
+              <i data-lucide="package-search" class="w-5 h-5 text-maroon-700 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="quick-resi-input" placeholder="Masukkan Nomor Resi (Contoh: TKR-20261001)" class="w-full pl-11 pr-4 py-3.5 rounded-xl bg-cream-50 border border-cream-300 focus:border-maroon-800 focus:ring-2 focus:ring-maroon-800/20 outline-none text-sm sm:text-base font-medium uppercase" />
+            </div>
+            <button type="submit" class="bg-maroon-800 hover:bg-maroon-900 text-white font-semibold px-6 py-3.5 rounded-xl transition flex items-center justify-center gap-2 shrink-0">
+              <i data-lucide="search" class="w-4 h-4"></i>
+              <span>Cek Resi</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Tentang TIKAR & Keunggulan -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-5">
+            <span class="text-xs font-bold uppercase tracking-widest text-maroon-700 bg-maroon-100 px-3 py-1.5 rounded-full">Tentang Kami</span>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-maroon-950 mt-3 mb-4">
+              Sahabat Pengiriman Masyarakat Desa & Perkotaan
+            </h2>
+            <p id="home-about-text" class="text-gray-700 leading-relaxed mb-4 text-sm sm:text-base">
+              TIKAR lahir dari semangat gotong royong dan kebutuhan warga akan layanan kurir lokal yang jujur, ramah, serta memahami rute hingga ke pelosok desa maupun pusat kota.
+            </p>
+            <p class="text-gray-700 leading-relaxed mb-6 text-sm sm:text-base">
+              Mulai dari mengantar dokumen penting, paket belanjaan, makanan hangat, hingga jasa titip belanja kebutuhan rumah tangga—kurir kami siap menjemput langsung ke depan pintu rumah Anda.
+            </p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="navigateTo('layanan')" class="inline-flex items-center gap-2 bg-maroon-800 hover:bg-maroon-900 text-white font-semibold text-sm px-5 py-3 rounded-xl transition">
+                <span>Lihat Semua Layanan</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+              <button onclick="openWhatsAppAdmin()" class="inline-flex items-center gap-2 bg-white hover:bg-cream-100 text-maroon-900 border border-cream-300 font-semibold text-sm px-5 py-3 rounded-xl transition">
+                <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600"></i>
+                <span>Tanya Admin</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-white p-6 rounded-2xl border border-cream-300 shadow-soft">
+              <div class="w-12 h-12 rounded-xl bg-maroon-100 text-maroon-800 flex items-center justify-center mb-4">
+                <i data-lucide="heart-handshake" class="w-6 h-6"></i>
+              </div>
+              <h3 class="font-display font-bold text-lg text-maroon-950 mb-1.5">Amanah & Ramah</h3>
+              <p class="text-sm text-gray-600 leading-relaxed">Barang titipan dan paket Anda dijaga sepenuh hati oleh kurir lokal yang sopan dan bertanggung jawab.</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-cream-300 shadow-soft">
+              <div class="w-12 h-12 rounded-xl bg-maroon-100 text-maroon-800 flex items-center justify-center mb-4">
+                <i data-lucide="map" class="w-6 h-6"></i>
+              </div>
+              <h3 class="font-display font-bold text-lg text-maroon-950 mb-1.5">Menjangkau Pelosok Desa</h3>
+              <p class="text-sm text-gray-600 leading-relaxed">Tidak perlu bingung soal patokan rumah atau gang desa. Kurir kami paham wilayah lokal dengan baik.</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-cream-300 shadow-soft">
+              <div class="w-12 h-12 rounded-xl bg-maroon-100 text-maroon-800 flex items-center justify-center mb-4">
+                <i data-lucide="smartphone" class="w-6 h-6"></i>
+              </div>
+              <h3 class="font-display font-bold text-lg text-maroon-950 mb-1.5">Pesan Mudah & Terhubung WA</h3>
+              <p class="text-sm text-gray-600 leading-relaxed">Isi formulir singkat, dapatkan nomor resi otomatis, dan langsung terhubung ke WhatsApp Admin.</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-cream-300 shadow-soft">
+              <div class="w-12 h-12 rounded-xl bg-maroon-100 text-maroon-800 flex items-center justify-center mb-4">
+                <i data-lucide="camera" class="w-6 h-6"></i>
+              </div>
+              <h3 class="font-display font-bold text-lg text-maroon-950 mb-1.5">Transparan & Bukti Foto</h3>
+              <p class="text-sm text-gray-600 leading-relaxed">Setiap tahapan perjalanan tercatat dan dilengkapi foto bukti serah terima barang di tujuan.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Layanan Unggulan Preview -->
+      <div class="bg-cream-200/60 border-y border-cream-300 py-14 sm:py-18">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-maroon-700 bg-white px-3 py-1.5 rounded-full border border-cream-300">Layanan Kami</span>
+              <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-maroon-950 mt-3">Pilihan Jasa Pengiriman TIKAR</h2>
+            </div>
+            <button onclick="navigateTo('layanan')" class="text-maroon-800 font-bold text-sm hover:underline inline-flex items-center gap-1.5">
+              <span>Lihat Detail 8 Layanan</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div id="home-services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5"></div>
+        </div>
+      </div>
+
+      <!-- Testimoni Pelanggan -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-18">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="text-xs font-bold uppercase tracking-widest text-maroon-700 bg-maroon-100 px-3 py-1.5 rounded-full">Kata Pelanggan</span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-maroon-950 mt-3">Kepercayaan Warga Bersama TIKAR</h2>
+        </div>
+        <div id="home-testimonials-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+      </div>
+
+      <!-- Ringkasan Kontak Layanan Pelanggan -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+        <div class="bg-maroon-800 rounded-3xl p-6 sm:p-10 text-white shadow-maroon flex flex-col lg:flex-row items-center justify-between gap-6">
+          <div>
+            <h3 class="font-display font-extrabold text-2xl sm:text-3xl mb-2">Butuh Bantuan atau Tanya Ongkos Kirim?</h3>
+            <p class="text-cream-100/90 text-sm sm:text-base max-w-2xl">
+              Hubungi Admin TIKAR secara langsung melalui WhatsApp atau datang ke pos operasional kami.
+            </p>
+            <div class="mt-4 flex flex-wrap gap-4 text-xs sm:text-sm text-cream-200">
+              <span class="inline-flex items-center gap-1.5"><i data-lucide="clock" class="w-4 h-4"></i> <span id="home-hours-display">[Belum diatur Admin]</span></span>
+              <span class="inline-flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4"></i> <span id="home-address-display">[Belum diatur Admin]</span></span>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto shrink-0">
+            <button onclick="openWhatsAppAdmin()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-3.5 rounded-2xl shadow-lg flex items-center justify-center gap-2 transition">
+              <i data-lucide="message-circle" class="w-5 h-5"></i>
+              <span>Chat WhatsApp Admin</span>
+            </button>
+            <button onclick="navigateTo('kontak')" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold px-6 py-3.5 rounded-2xl flex items-center justify-center gap-2 transition">
+              <span>Info Kontak Lengkap</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. HALAMAN DAFTAR LAYANAN ==================== -->
+    <section id="view-layanan" class="view-section hidden fade-in py-10 sm:py-14">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="text-xs font-bold uppercase tracking-widest text-maroon-700 bg-maroon-100 px-3 py-1.5 rounded-full">Layanan Lengkap TIKAR</span>
+          <h1 class="font-display font-extrabold text-2xl sm:text-4xl text-maroon-950 mt-3 mb-3">8 Kategori Jasa Pengiriman & Kurir</h1>
+          <p class="text-gray-600 text-sm sm:text-base">Pilih jenis layanan yang sesuai dengan kebutuhan Anda. Klik tombol pesan untuk langsung mengisi formulir pengiriman.</p>
+        </div>
+
+        <div id="all-services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. HALAMAN FORMULIR PEMESANAN ==================== -->
+    <section id="view-pesan" class="view-section hidden fade-in py-10 sm:py-14">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6">
+        <div class="mb-8 text-center">
+          <span class="text-xs font-bold uppercase tracking-widest text-maroon-700 bg-maroon-100 px-3 py-1.5 rounded-full">Formulir Pemesanan Online</span>
+          <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-maroon-950 mt-3 mb-2">Pesan Jasa Pengiriman TIKAR</h1>
+          <p class="text-gray-600 text-sm sm:text-base">Lengkapi data penjemputan dan tujuan dengan jelas agar kurir kami mudah menemukan lokasi Anda.</p>
+        </div>
+
+        <!-- Form Card -->
+        <div id="order-form-card" class="bg-white rounded-3xl shadow-soft border border-cream-300 p-6 sm:p-8">
+          <form id="order-form" onsubmit="submitOrderForm(event)" class="space-y-5">
+            <!-- Data Pemesan -->
+            <div class="border-b border-cream-200 pb-4">
+              <h2 class="font-display font-bold text-base sm:text-lg text-maroon-900 flex items-center gap-2 mb-4">
+                <span class="w-7 h-7 rounded-lg bg-maroon-800 text-white text-xs flex items-center justify-center">1</span>
+                Data Pelanggan
+              </h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-semibold text-gray-800 mb-1.5">Nama Lengkap <span class="text-red-600">*</span></label>
+                  <input type="text" id="ord-nama" required placeholder="Contoh: Siti Aminah" class="w-full px-4 py-3 rounded-xl bg-cream-50 border border-cream-300 focus:border-maroon-800 focus:ring-2 focus:ring-maroon-800/20 outline-none text-sm" />
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold text-gray-800 mb-1.5">Nomor WhatsApp Aktif <span class="text-red-600">*</span></label>
+                  <input type="tel" id="ord-wa" required placeholder="Contoh: 081234567890" class="w-full px-4 py-3 rounded-xl bg-cream-50 border border-cream-300 focus:border-maroon-800 focus:ring-2 focus:ring-maroon-800/20 outline-none text-sm" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Alamat Penjemputan & Tujuan -->
+            <div class="border-b border-cream-200 pb-4">
+              <h2 class="font-display font-bold text-base sm:text-lg text-maroon-900 flex items-center gap-2 mb-4">
+                <span class="w-7 h-7 rounded-lg bg-maroon-800 text-white text-xs flex items-center justify-center">2</span>
+                Lokasi Penjemputan & Tujuan
+              </h2>
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-semibold text-gray-800 mb-1.5">Alamat Penjemputan (Asal) <span class="text-red-600">*</span></label>
+                  <textarea id="ord-jemput" rows="2" required placeholder="Tulis nama jalan/dusun, desa/kelurahan, kecamatan, dan patokan rumah/toko..." class="w-full px-4 py-3 rounded-xl bg-cream-50 border border-cream-300 focus:border-maroon-800 focus:ring-2 focus:ring-maroon-800/20 outline-none text-sm"></textarea>
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold text-gray-800 mb-1.5">Alamat Tujuan (Penerima) <span class="text-red-600">*</span></label>
+                  <textarea id="ord-tujuan" rows="2" required placeholder="Tulis nama penerima, nomor HP penerima (jika ada), alamat lengkap & patokan tujuan..." class="w-full px-4 py-3 rounded-xl bg-cream-50 border border-cream-300 focus:border-maroon-800 focus:ring-2 focus:ring-maroon-800/20 outline-none text-sm"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Detail Barang & Layanan -->
+            <div class="border-b border-cream-200 pb-4">
+              <h2 class="font-display font-bold text-base sm:text-lg text-maroon-900 flex items-center gap-2 mb-4">
+                <span class="w-7 h-7 rounded-lg bg-maroon-800 text-white text-xs flex items-center justify-center">3</span>
+                Detail Barang & Layanan
+              </h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                  <label class="block text-sm font-semibold text-gray-800 mb-1.5">Jenis Barang / Kategori Layanan <span class="text-red-600">*</span></label>
+                  <select id="ord-jenis" required class="w-full px-4 py-3 rounded-xl bg-cream-50 border border-cream-300 focus:border-maroon-800 focus:ring-2 focus:ring-maroon-800/20 outline-none text-sm font-medium">
+                    <option value="Pengiriman Paket">Pengiriman Paket</option>
+                    <option value="Pengiriman Dokumen">Pengiriman Dokumen</option>
+                    <option value="Pengiriman Barang Belanjaan">Pengiriman Barang Belanjaan</option>
+                    <option value="Antar Jemput Barang">Antar Jemput Barang</option>
+                    <option value="Jasa Titip Belanja">Jasa Titip Belanja</option>
+                    <option value="Pengiriman Makanan">Pengiriman Makanan</option>
+                    <option value="Pengiriman Kebutuhan Rumah Tangga">Pengiriman Kebutuhan Rumah Tangga</option>
+                    <option value="Layanan Pengiriman Khusus">Layanan Pengiriman Khusus</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold text-gray-800 mb-1.5">Perkiraan Berat atau Ukuran Barang <span class="text-red-600">*</span></label>
+                  <input type="text" id="ord-berat" required placeholder="Contoh: 2 kg / 1 kardus sedang / 1 kantong" class="w-full px-4 py-3 rounded-xl bg-cream-50 border border-cream-300 focus:border-maroon-800 focus:ring-2 focus:ring-maroon-800/20 outline-none text-sm" />
+                </div>
+              </div>
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-semibold text-gray-800 mb-1.5">Deskripsi Barang / Daftar Titip Belanja <span class="text-red-600">*</span></label>
+                  <textarea id="ord-deskripsi" rows="2" required placeholder="Jelaskan isi paket, dokumen, atau daftar barang yang ingin dititip belikan..." class="w-full px-4 py-3 rounded-xl bg-cream-50 border border-cream-300 focus:border-maroon-800 focus:ring-2 focus:ring-maroon-800/20 outline-none text-sm"></textarea>
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold text-gray-800 mb-1.5">Catatan Tambahan (Opsional)</label>
+                  <input type="text" id="ord-catatan" placeholder="Contoh: Barang mudah pecah, jemput jam 2 siang, dll." class="w-full px-4 py-3 rounded-xl bg-cream-50 border border-cream-300 focus:border-maroon-800 focus:ring-2 focus:ring-maroon-800/20 outline-none text-sm" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Metode Pembayaran -->
+            <div>
+              <h2 class="font-display font-bold text-base sm:text-lg text-maroon-900 flex items-center gap-2 mb-3">
+                <span class="w-7 h-7 rounded-lg bg-maroon-800 text-white text-xs flex items-center justify-center">4</span>
+                Pilihan Metode Pembayaran
+              </h2>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3">
+                <label class="cursor-pointer">
+                  <input type="radio" name="ord-pembayaran" value="Tunai" checked class="peer sr-only" />
+                  <div class="p-3 rounded-xl border border-cream-300 bg-cream-50 peer-checked:bg-maroon-800 peer-checked:text-white peer-checked:border-maroon-800 text-center text-sm font-semibold transition">
+                    Tunai (COD)
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="ord-pembayaran" value="Transfer Bank" class="peer sr-only" />
+                  <div class="p-3 rounded-xl border border-cream-300 bg-cream-50 peer-checked:bg-maroon-800 peer-checked:text-white peer-checked:border-maroon-800 text-center text-sm font-semibold transition">
+                    Transfer Bank
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="ord-pembayaran" value="E-Wallet" class="peer sr-only" />
+                  <div class="p-3 rounded-xl border border-cream-300 bg-cream-50 peer-checked:bg-maroon-800 peer-checked:text-white peer-checked:border-maroon-800 text-center text-sm font-semibold transition">
+                    E-Wallet
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="ord-pembayaran" value="Pembayaran Lainnya" class="peer sr-only" />
+                  <div class="p-3 rounded-xl border border-cream-300 bg-cream-50 peer-checked:bg-maroon-800 peer-checked:text-white peer-checked:border-maroon-800 text-center text-sm font-semibold transition">
+                    Lainnya
+                  </div>
+                </label>
+              </div>
+              <div class="bg-cream-100 border border-cream-300 rounded-xl p-3 text-xs text-maroon-900 flex items-start gap-2">
+                <i data-lucide="info" class="w-4 h-4 text-maroon-800 shrink-0 mt-0.5"></i>
+                <div>
+                  <strong>Catatan Pembayaran:</strong> Tarif ongkos kirim ditentukan Admin berdasarkan jarak & muatan. Untuk pembayaran non-tunai (Transfer/E-Wallet), konfirmasi pembayaran diverifikasi langsung oleh Admin TIKAR.
+                  <div id="order-payment-info-preview" class="mt-1 font-medium text-maroon-800"></div>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" id="btn-submit-order" class="w-full bg-maroon-800 hover:bg-maroon-900 text-white font-display font-bold text-base py-4 px-6 rounded-2xl shadow-maroon transition flex items-center justify-center gap-2.5">
+              <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+              <span>Buat Pesanan & Dapatkan Nomor Resi</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Order Success / Receipt Card (Muncul setelah form terkirim) -->
+        <div id="order-success-card" class="hidden bg-white rounded-3xl shadow-soft border-2 border-emerald-600 p-6 sm:p-8 text-center fade-in">
+          <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4">
+            <i data-lucide="check-circle" class="w-9 h-9"></i>
+          </div>
+          <h2 class="font-display font-extrabold text-2xl text-maroon-950 mb-1">Pesanan Berhasil Dibuat!</h2>
+          <p class="text-sm text-gray-600 mb-6">Pesanan Anda telah tersimpan di sistem TIKAR dengan status <strong>Pesanan diterima</strong>.</p>
+
+          <div class="bg-cream-100 border border-cream-300 rounded-2xl p-5 mb-6">
+            <div class="text-xs font-bold uppercase tracking-wider text-maroon-700 mb-1">Nomor Resi Pengiriman Anda</div>
+            <div class="flex items-center justify-center gap-2">
+              <span id="created-resi-number" class="font-display font-extrabold text-2xl sm:text-3xl text-maroon-900 tracking-wide">TKR-000000</span>
+              <button onclick="copyResiToClipboard()" title="Salin Nomor Resi" class="p-2 rounded-xl bg-white border border-cream-300 hover:bg-cream-200 text-maroon-800">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <p class="text-xs text-gray-600 mt-2">Simpan nomor resi ini untuk melacak posisi kurir secara langsung.</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 justify-center mb-4">
+            <button id="btn-send-order-wa" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-4 rounded-2xl shadow-lg flex items-center justify-center gap-2 transition">
+              <i data-lucide="message-circle" class="w-5 h-5"></i>
+              <span>Kirim Pesanan ke WhatsApp Admin</span>
+            </button>
+            <button onclick="trackCreatedOrder()" class="bg-maroon-800 hover:bg-maroon-900 text-white font-bold px-6 py-4 rounded-2xl flex items-center justify-center gap-2 transition">
+              <i data-lucide="search" class="w-5 h-5"></i>
+              <span>Lacak Status Sekarang</span>
+            </button>
+          </div>
+          <button onclick="resetOrderFormView()" class="text-sm font-semibold text-maroon-700 hover:underline mt-2">
+            + Buat Pesanan Baru Lainnya
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. HALAMAN LACAK PENGIRIMAN ==================== -->
+    <section id="view-lacak" class="view-section hidden fade-in py-10 sm:py-14">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6">
+        <div class="text-center mb-8">
+          <span class="text-xs font-bold uppercase tracking-widest text-maroon-700 bg-maroon-100 px-3 py-1.5 rounded-full">Pelacakan Real-Time</span>
+          <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-maroon-950 mt-3 mb-2">Lacak Status Pengiriman TIKAR</h1>
+          <p class="text-gray-600 text-sm sm:text-base">Masukkan nomor resi Anda untuk melihat perkembangan kurir dan riwayat pengiriman.</p>
+        </div>
+
+        <!-- Search Box -->
+        <div class="bg-white rounded-3xl shadow-soft border border-cream-300 p-5 sm:p-6 mb-6">
+          <form onsubmit="handleTrackSubmit(event)" class="flex flex-col sm:flex-row gap-3">
+            <input type="text" id="track-resi-input" required placeholder="Masukkan Nomor Resi (misal: TKR-2026...)" class="flex-1 px-4 py-3.5 rounded-xl bg-cream-50 border border-cream-300 focus:border-maroon-800 focus:ring-2 focus:ring-maroon-800/20 outline-none text-base font-bold uppercase tracking-wide" />
+            <button type="submit" class="bg-maroon-800 hover:bg-maroon-900 text-white font-bold px-7 py-3.5 rounded-xl transition flex items-center justify-center gap-2">
+              <i data-lucide="search" class="w-5 h-5"></i>
+              <span>Lacak Resi</span>
+            </button>
+          </form>
+
+          <!-- Recent orders on this device helper -->
+          <div id="device-recent-resi" class="mt-4 pt-3 border-t border-cream-200 hidden">
+            <span class="text-xs font-semibold text-gray-500 block mb-2">Riwayat resi terakhir di perangkat ini:</span>
+            <div id="device-recent-resi-list" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Tracking Result Area -->
+        <div id="tracking-result-container" class="hidden space-y-6 fade-in"></div>
+
+        <!-- Empty / Not Found State -->
+        <div id="tracking-not-found" class="hidden bg-white rounded-3xl border border-cream-300 p-8 text-center">
+          <div class="w-14 h-14 rounded-full bg-red-100 text-red-700 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="package-x" class="w-7 h-7"></i>
+          </div>
+          <h3 class="font-display font-bold text-lg text-maroon-950 mb-1">Nomor Resi Tidak Ditemukan</h3>
+          <p class="text-sm text-gray-600 max-w-md mx-auto">Pastikan penulisan nomor resi sudah sesuai, atau hubungi Admin TIKAR jika Anda membutuhkan bantuan pengecekan pesanan.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. HALAMAN HUBUNGI KAMI ==================== -->
+    <section id="view-kontak" class="view-section hidden fade-in py-10 sm:py-14">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="text-xs font-bold uppercase tracking-widest text-maroon-700 bg-maroon-100 px-3 py-1.5 rounded-full">Layanan Pelanggan</span>
+          <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-maroon-950 mt-3 mb-2">Hubungi Kami</h1>
+          <p class="text-gray-600 text-sm sm:text-base">Admin TIKAR siap melayani pertanyaan tarif, pemesanan mendadak, maupun kerja sama pengiriman.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Contact Info Card -->
+          <div class="bg-white rounded-3xl shadow-soft border border-cream-300 p-6 sm:p-8 space-y-5">
+            <h2 class="font-display font-bold text-xl text-maroon-900">Informasi Kontak & Pos Operasional</h2>
+
+            <div class="flex items-start gap-3.5">
+              <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                <i data-lucide="phone" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold uppercase text-gray-400">WhatsApp Admin</div>
+                <div id="contact-wa-display" class="font-semibold text-gray-900 text-base mt-0.5">[Belum diatur Admin]</div>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3.5">
+              <div class="w-10 h-10 rounded-xl bg-maroon-100 text-maroon-800 flex items-center justify-center shrink-0">
+                <i data-lucide="map-pin" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold uppercase text-gray-400">Alamat Operasional</div>
+                <div id="contact-address-display" class="font-medium text-gray-800 text-sm sm:text-base mt-0.5 leading-relaxed">[Belum diatur Admin]</div>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3.5">
+              <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+                <i data-lucide="clock" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold uppercase text-gray-400">Jam Operasional</div>
+                <div id="contact-hours-display" class="font-medium text-gray-800 text-sm sm:text-base mt-0.5">[Belum diatur Admin]</div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-cream-200">
+              <div class="text-xs font-bold uppercase text-gray-400 mb-3">Media Sosial Resmi TIKAR</div>
+              <div id="contact-socials-list" class="flex flex-wrap gap-2.5"></div>
+            </div>
+          </div>
+
+          <!-- Direct Action Card -->
+          <div class="woven-pattern rounded-3xl p-6 sm:p-8 text-white flex flex-col justify-between shadow-maroon">
+            <div>
+              <div class="w-16 h-16 rounded-2xl bg-cream-100 p-1.5 mb-5">
+                <img id="contact-logo-img" src="1000528115.png" alt="Logo TIKAR" class="w-full h-full object-contain rounded-xl" onerror="handleLogoFallback(this)" />
+              </div>
+              <h3 class="font-display font-extrabold text-2xl mb-2">Respon Cepat Melalui WhatsApp</h3>
+              <p class="text-cream-100/90 text-sm leading-relaxed mb-6">
+                Ingin konsultasi pengiriman barang besar, titip belanja pasar, atau jadwal jemput rutin? Klik tombol di bawah untuk langsung terhubung dengan Admin TIKAR.
+              </p>
+            </div>
+            <div class="space-y-3">
+              <button onclick="openWhatsAppAdmin()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-4 px-6 rounded-2xl shadow-lg flex items-center justify-center gap-2.5 transition">
+                <i data-lucide="message-circle" class="w-5 h-5"></i>
+                <span>Chat WhatsApp Admin Sekarang</span>
+              </button>
+              <button onclick="shareWebsiteWhatsApp()" class="w-full bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold py-3.5 px-6 rounded-2xl flex items-center justify-center gap-2 transition">
+                <i data-lucide="share-2" class="w-4 h-4"></i>
+                <span>Bagikan Website TIKAR ke WhatsApp</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. DASHBOARD ADMIN ==================== -->
+    <section id="view-admin" class="view-section hidden fade-in py-8 sm:py-10">
+      <!-- Admin Login Screen -->
+      <div id="admin-login-box" class="max-w-md mx-auto px-4">
+        <div class="bg-white rounded-3xl shadow-soft border border-cream-300 p-6 sm:p-8">
+          <div class="text-center mb-6">
+            <div class="w-14 h-14 rounded-2xl bg-maroon-800 text-white flex items-center justify-center mx-auto mb-3 shadow-maroon">
+              <i data-lucide="shield-lock" class="w-7 h-7"></i>
+            </div>
+            <h1 class="font-display font-extrabold text-2xl text-maroon-950">Login Dashboard Admin</h1>
+            <p class="text-xs sm:text-sm text-gray-500 mt-1">Area khusus pengelola operasional TIKAR</p>
+          </div>
+
+          <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+            <div>
+              <label class="block text-sm font-semibold text-gray-800 mb-1">Username Admin</label>
+              <input type="text" id="admin-login-user" required autocomplete="username" placeholder="Masukkan username admin" class="w-full px-4 py-3 rounded-xl bg-cream-50 border border-cream-300 focus:border-maroon-800 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-gray-800 mb-1">Kata Sandi / PIN</label>
+              <input type="password" id="admin-login-pass" required autocomplete="current-password" placeholder="Masukkan kata sandi" class="w-full px-4 py-3 rounded-xl bg-cream-50 border border-cream-300 focus:border-maroon-800 outline-none text-sm" />
+            </div>
+            <button type="submit" class="w-full bg-maroon-800 hover:bg-maroon-900 text-white font-bold py-3.5 rounded-xl shadow-maroon transition">
+              Masuk ke Dashboard Admin
+            </button>
+          </form>
+
+          <!-- Default Credential Helper (Dapat diubah di Pengaturan Keamanan) -->
+          <div id="admin-default-hint" class="mt-5 p-3.5 rounded-xl bg-cream-100 border border-cream-300 text-xs text-maroon-900">
+            <div class="font-bold mb-1 flex items-center gap-1.5"><i data-lucide="key-round" class="w-3.5 h-3.5"></i> Akses Awal Pengelola:</div>
+            <div>Username: <code class="bg-white px-1.5 py-0.5 rounded font-bold">admin</code> &bull; Sandi: <code class="bg-white px-1.5 py-0.5 rounded font-bold">tikar2026</code></div>
+            <div class="text-[11px] text-gray-600 mt-1">Segera ubah sandi ini pada tab <strong>Pengaturan & Backup</strong> setelah masuk.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Main Dashboard -->
+      <div id="admin-dashboard-panel" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <!-- Top Admin Bar -->
+        <div class="bg-white rounded-2xl border border-cream-300 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-maroon-800 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h1 class="font-display font-extrabold text-xl text-maroon-950">Dashboard Admin TIKAR</h1>
+              <p class="text-xs text-gray-500">Manajemen pesanan, tarif, kurir, pelanggan & laporan real-time</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="exportOrdersCSV()" class="bg-cream-100 hover:bg-cream-200 text-maroon-900 border border-cream-300 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-maroon-800"></i>
+              <span>Export Laporan CSV</span>
+            </button>
+            <button onclick="logoutAdmin()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
+              <span>Keluar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-cream-300">
+            <div class="text-xs text-gray-500 font-medium">Total Pesanan</div>
+            <div id="stat-total-orders" class="font-display font-extrabold text-2xl text-maroon-950 mt-1">0</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-cream-300">
+            <div class="text-xs text-amber-700 font-medium">Perlu Tindakan / Aktif</div>
+            <div id="stat-active-orders" class="font-display font-extrabold text-2xl text-amber-600 mt-1">0</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-cream-300">
+            <div class="text-xs text-emerald-700 font-medium">Pesanan Selesai</div>
+            <div id="stat-completed-orders" class="font-display font-extrabold text-2xl text-emerald-600 mt-1">0</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-cream-300">
+            <div class="text-xs text-red-700 font-medium">Ditolak / Batal</div>
+            <div id="stat-rejected-orders" class="font-display font-extrabold text-2xl text-red-600 mt-1">0</div>
+          </div>
+          <div class="col-span-2 lg:col-span-1 bg-maroon-800 text-white p-4 rounded-2xl">
+            <div class="text-xs text-cream-200 font-medium">Pendapatan Lunas</div>
+            <div id="stat-revenue" class="font-display font-extrabold text-xl sm:text-2xl mt-1">Rp 0</div>
+          </div>
+        </div>
+
+        <!-- Admin Navigation Tabs -->
+        <div class="flex overflow-x-auto gap-2 pb-1">
+          <button onclick="switchAdminTab('pesanan')" data-admintab="pesanan" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-maroon-800 text-white whitespace-nowrap">
+            Manajemen Pesanan
+          </button>
+          <button onclick="switchAdminTab('kurir')" data-admintab="kurir" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-maroon-900 border border-cream-300 whitespace-nowrap">
+            Data Kurir
+          </button>
+          <button onclick="switchAdminTab('pelanggan')" data-admintab="pelanggan" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-maroon-900 border border-cream-300 whitespace-nowrap">
+            Pelanggan & Transaksi
+          </button>
+          <button onclick="switchAdminTab('testimoni')" data-admintab="testimoni" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-maroon-900 border border-cream-300 whitespace-nowrap">
+            Kelola Testimoni
+          </button>
+          <button onclick="switchAdminTab('pengaturan')" data-admintab="pengaturan" class="admin-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-maroon-900 border border-cream-300 whitespace-nowrap">
+            Pengaturan Bisnis & Backup
+          </button>
+        </div>
+
+        <!-- TAB 1: MANAJEMEN PESANAN -->
+        <div id="admintab-pesanan" class="admin-tab-content space-y-4">
+          <div class="bg-white rounded-2xl border border-cream-300 p-4 flex flex-col sm:flex-row gap-3">
+            <div class="flex-1 relative">
+              <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="admin-search-order" oninput="renderAdminOrders()" placeholder="Cari nomor resi, nama pelanggan, alamat..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm outline-none focus:border-maroon-800" />
+            </div>
+            <select id="admin-filter-status" onchange="renderAdminOrders()" class="px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm font-semibold outline-none focus:border-maroon-800">
+              <option value="ALL">Semua Status</option>
+              <option value="Pesanan diterima">Pesanan diterima</option>
+              <option value="Kurir ditugaskan">Kurir ditugaskan</option>
+              <option value="Kurir menuju lokasi penjemputan">Kurir menuju lokasi penjemputan</option>
+              <option value="Barang telah dijemput">Barang telah dijemput</option>
+              <option value="Barang dalam perjalanan">Barang dalam perjalanan</option>
+              <option value="Barang telah sampai">Barang telah sampai</option>
+              <option value="Pesanan selesai">Pesanan selesai</option>
+              <option value="Pesanan ditolak">Pesanan ditolak</option>
+            </select>
+          </div>
+
+          <div id="admin-orders-list" class="space-y-4"></div>
+        </div>
+
+        <!-- TAB 2: DATA KURIR -->
+        <div id="admintab-kurir" class="admin-tab-content hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-cream-300 p-6">
+            <h3 class="font-display font-bold text-lg text-maroon-950 mb-4">Tambah / Edit Akun Kurir TIKAR</h3>
+            <form id="courier-form" onsubmit="saveCourier(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <input type="hidden" id="courier-edit-id" />
+              <input type="text" id="courier-name" required placeholder="Nama Lengkap Kurir" class="px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm" />
+              <input type="tel" id="courier-wa" required placeholder="No. WhatsApp (08...)" class="px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm" />
+              <input type="text" id="courier-username" required placeholder="Username Login Kurir" class="px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm" />
+              <input type="text" id="courier-pin" required placeholder="PIN / Sandi Kurir" class="px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm" />
+              <button type="submit" class="bg-maroon-800 hover:bg-maroon-900 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition">
+                Simpan Kurir
+              </button>
+            </form>
+          </div>
+
+          <div id="admin-couriers-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- TAB 3: DATA PELANGGAN & RIWAYAT TRANSAKSI -->
+        <div id="admintab-pelanggan" class="admin-tab-content hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-cream-300 p-6">
+            <h3 class="font-display font-bold text-lg text-maroon-950 mb-4">Rekap Data Pelanggan</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-cream-100 text-maroon-900 font-bold">
+                  <tr>
+                    <th class="p-3 rounded-l-xl">Nama Pelanggan</th>
+                    <th class="p-3">WhatsApp</th>
+                    <th class="p-3">Total Order</th>
+                    <th class="p-3">Total Belanja Ongkir</th>
+                    <th class="p-3 rounded-r-xl">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-customers-table" class="divide-y divide-cream-200"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-cream-300 p-6">
+            <h3 class="font-display font-bold text-lg text-maroon-950 mb-4">Riwayat Transaksi & Status Pembayaran</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-cream-100 text-maroon-900 font-bold">
+                  <tr>
+                    <th class="p-3 rounded-l-xl">Resi & Tanggal</th>
+                    <th class="p-3">Pelanggan</th>
+                    <th class="p-3">Metode</th>
+                    <th class="p-3">Tarif Ongkir</th>
+                    <th class="p-3 rounded-r-xl">Status Bayar</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-transactions-table" class="divide-y divide-cream-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: KELOLA TESTIMONI -->
+        <div id="admintab-testimoni" class="admin-tab-content hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-cream-300 p-6">
+            <h3 class="font-display font-bold text-lg text-maroon-950 mb-4">Tambah Testimoni Pelanggan</h3>
+            <form onsubmit="addTestimonial(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input type="text" id="testi-name" required placeholder="Nama Pelanggan (misal: Pak Hendra)" class="px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm" />
+              <input type="text" id="testi-role" required placeholder="Asal Desa/Kota (misal: Warga Desa Sukamaju)" class="px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm" />
+              <input type="text" id="testi-text" required placeholder="Isi ulasan pengalaman menggunakan TIKAR..." class="px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm sm:col-span-2" />
+              <button type="submit" class="bg-maroon-800 hover:bg-maroon-900 text-white font-bold py-2.5 px-4 rounded-xl text-sm">Tambah Testimoni</button>
+            </form>
+          </div>
+          <div id="admin-testimonials-list" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- TAB 5: PENGATURAN BISNIS, KEAMANAN & BACKUP -->
+        <div id="admintab-pengaturan" class="admin-tab-content hidden space-y-6">
+          <form onsubmit="saveBusinessSettings(event)" class="bg-white rounded-2xl border border-cream-300 p-6 space-y-5">
+            <h3 class="font-display font-bold text-lg text-maroon-950 border-b border-cream-200 pb-3">Pengaturan Informasi Bisnis & Kontak Resmi</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-semibold text-gray-800 mb-1">Nomor WhatsApp Admin (Format: 628...)</label>
+                <input type="tel" id="set-wa" placeholder="Contoh: 6281234567890" class="w-full px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-gray-800 mb-1">Jam Operasional</label>
+                <input type="text" id="set-hours" placeholder="Contoh: Setiap Hari, 07.00 - 21.00 WIB" class="w-full px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm" />
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-sm font-semibold text-gray-800 mb-1">Alamat Operasional / Pos Kurir</label>
+                <input type="text" id="set-address" placeholder="Masukkan alamat lengkap kantor/pos TIKAR" class="w-full px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm" />
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-sm font-semibold text-gray-800 mb-1">Info Rekening Bank / E-Wallet untuk Pembayaran</label>
+                <input type="text" id="set-payment-info" placeholder="Contoh: BRI 1234-01-000000-50-1 a.n. TIKAR / DANA 0812xxxx" class="w-full px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-gray-800 mb-1">Link Instagram (Opsional)</label>
+                <input type="url" id="set-ig" placeholder="https://instagram.com/..." class="w-full px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-gray-800 mb-1">Link Facebook / TikTok (Opsional)</label>
+                <input type="url" id="set-fb" placeholder="https://facebook.com/..." class="w-full px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm" />
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-cream-200">
+              <h4 class="font-display font-bold text-base text-maroon-900 mb-3">Logo Brand & Keamanan Akun Admin</h4>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-sm font-semibold text-gray-800 mb-1">Ganti Logo (Opsional)</label>
+                  <input type="file" id="set-logo-file" accept="image/*" onchange="handleAdminLogoUpload(event)" class="w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-maroon-100 file:text-maroon-800 file:font-semibold" />
+                  <button type="button" onclick="resetDefaultLogo()" class="text-xs text-maroon-700 underline mt-1">Kembalikan ke Logo Asli TIKAR</button>
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold text-gray-800 mb-1">Username Admin</label>
+                  <input type="text" id="set-admin-user" required class="w-full px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold text-gray-800 mb-1">Kata Sandi Admin Baru</label>
+                  <input type="text" id="set-admin-pass" required class="w-full px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm" />
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="bg-maroon-800 hover:bg-maroon-900 text-white font-bold px-6 py-3 rounded-xl shadow-maroon transition">
+              Simpan Semua Pengaturan
+            </button>
+          </form>
+
+          <!-- Backup & Restore JSON -->
+          <div class="bg-white rounded-2xl border border-cream-300 p-6">
+            <h3 class="font-display font-bold text-lg text-maroon-950 mb-2">Sistem Backup & Restore Database</h3>
+            <p class="text-sm text-gray-600 mb-4">Unduh seluruh data pesanan, kurir, testimoni, dan pengaturan dalam format JSON untuk cadangan keamanan, atau pulihkan data dari file backup.</p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="exportDatabaseJSON()" class="bg-maroon-800 hover:bg-maroon-900 text-white font-semibold px-5 py-2.5 rounded-xl text-sm inline-flex items-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Download Backup JSON</span>
+              </button>
+              <label class="cursor-pointer bg-cream-100 hover:bg-cream-200 text-maroon-900 border border-cream-300 font-semibold px-5 py-2.5 rounded-xl text-sm inline-flex items-center gap-2">
+                <i data-lucide="upload" class="w-4 h-4"></i>
+                <span>Restore dari File JSON</span>
+                <input type="file" accept=".json" onchange="importDatabaseJSON(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. DASHBOARD KURIR ==================== -->
+    <section id="view-kurir" class="view-section hidden fade-in py-8 sm:py-10">
+      <!-- Courier Login Box -->
+      <div id="courier-login-box" class="max-w-md mx-auto px-4">
+        <div class="bg-white rounded-3xl shadow-soft border border-cream-300 p-6 sm:p-8">
+          <div class="text-center mb-6">
+            <div class="w-14 h-14 rounded-2xl bg-maroon-800 text-white flex items-center justify-center mx-auto mb-3 shadow-maroon">
+              <i data-lucide="bike" class="w-7 h-7"></i>
+            </div>
+            <h1 class="font-display font-extrabold text-2xl text-maroon-950">Login Portal Kurir</h1>
+            <p class="text-xs sm:text-sm text-gray-500 mt-1">Masuk untuk melihat & menyelesaikan tugas pengiriman</p>
+          </div>
+
+          <form onsubmit="handleCourierLogin(event)" class="space-y-4">
+            <div>
+              <label class="block text-sm font-semibold text-gray-800 mb-1">Username Kurir</label>
+              <input type="text" id="courier-login-user" required placeholder="Masukkan username dari Admin" class="w-full px-4 py-3 rounded-xl bg-cream-50 border border-cream-300 focus:border-maroon-800 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-gray-800 mb-1">PIN / Sandi Kurir</label>
+              <input type="password" id="courier-login-pass" required placeholder="Masukkan PIN kurir" class="w-full px-4 py-3 rounded-xl bg-cream-50 border border-cream-300 focus:border-maroon-800 outline-none text-sm" />
+            </div>
+            <button type="submit" class="w-full bg-maroon-800 hover:bg-maroon-900 text-white font-bold py-3.5 rounded-xl shadow-maroon transition">
+              Masuk sebagai Kurir
+            </button>
+          </form>
+
+          <div class="mt-5 p-3.5 rounded-xl bg-cream-100 border border-cream-300 text-xs text-maroon-900">
+            <div class="font-bold mb-1">Akun Kurir Default (Contoh):</div>
+            <div>Username: <code class="bg-white px-1.5 py-0.5 rounded font-bold">kurir1</code> &bull; PIN: <code class="bg-white px-1.5 py-0.5 rounded font-bold">1234</code></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Courier Dashboard Panel -->
+      <div id="courier-dashboard-panel" class="hidden max-w-4xl mx-auto px-4 space-y-5">
+        <div class="bg-white rounded-2xl border border-cream-300 p-4 sm:p-5 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-maroon-800 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="bike" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h1 id="courier-welcome-name" class="font-display font-extrabold text-lg sm:text-xl text-maroon-950">Halo, Kurir TIKAR</h1>
+              <p class="text-xs text-gray-500">Semangat bertugas, utamakan keselamatan & keramahan!</p>
+            </div>
+          </div>
+          <button onclick="logoutCourier()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span>Keluar</span>
+          </button>
+        </div>
+
+        <!-- Courier Task Tabs -->
+        <div class="flex gap-2">
+          <button onclick="switchCourierTab('aktif')" data-couriertab="aktif" class="courier-tab-btn flex-1 py-3 rounded-xl text-sm font-bold bg-maroon-800 text-white">
+            Tugas Aktif (<span id="courier-active-count">0</span>)
+          </button>
+          <button onclick="switchCourierTab('selesai')" data-couriertab="selesai" class="courier-tab-btn flex-1 py-3 rounded-xl text-sm font-bold bg-white text-maroon-900 border border-cream-300">
+            Riwayat Selesai (<span id="courier-done-count">0</span>)
+          </button>
+        </div>
+
+        <div id="courier-tasks-list" class="space-y-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FLOATING WHATSAPP & SHARE BUTTONS -->
+  <div class="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2.5">
+    <button onclick="shareWebsiteWhatsApp()" title="Bagikan TIKAR ke WhatsApp" class="bg-white hover:bg-cream-100 text-maroon-900 border border-cream-300 shadow-lg rounded-full p-3 flex items-center gap-2 text-xs font-bold transition transform hover:scale-105">
+      <i data-lucide="share-2" class="w-4 h-4 text-maroon-800"></i>
+      <span class="hidden sm:inline">Bagikan</span>
+    </button>
+    <button onclick="openWhatsAppAdmin()" title="Hubungi Admin via WhatsApp" class="bg-emerald-600 hover:bg-emerald-500 text-white shadow-xl rounded-full px-4 py-3.5 flex items-center gap-2.5 font-bold text-sm transition transform hover:scale-105 active:scale-95">
+      <i data-lucide="message-circle" class="w-5 h-5"></i>
+      <span>Chat Admin</span>
+    </button>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-maroon-950 text-cream-100 border-t border-maroon-900 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 pb-8 border-b border-maroon-800">
+        <!-- Brand Info -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-cream-100 p-1 overflow-hidden shrink-0">
+              <img id="footer-logo-img" src="1000528115.png" alt="Logo TIKAR" class="w-full h-full object-contain rounded-lg" onerror="handleLogoFallback(this)" />
+            </div>
+            <div>
+              <span class="font-display font-extrabold text-2xl text-white tracking-tight block leading-none">TIKAR</span>
+              <span class="text-xs text-cream-300 block mt-1">Tenang Bae, Insya Allah Kami Amanah dan Ramah</span>
+            </div>
+          </div>
+          <p class="text-sm text-cream-200/80 leading-relaxed">
+            Platform layanan jasa pengiriman barang, paket, dokumen, makanan, dan titip belanja yang melayani masyarakat pedesaan hingga perkotaan secara profesional dan terpercaya.
+          </p>
+        </div>
+
+        <!-- Daftar Layanan -->
+        <div class="lg:col-span-4">
+          <h4 class="font-display font-bold text-white text-base mb-3">Layanan Pengiriman</h4>
+          <ul class="grid grid-cols-2 gap-2 text-xs sm:text-sm text-cream-200/80">
+            <li><button onclick="orderWithService('Pengiriman Paket')" class="hover:text-white text-left">&bull; Pengiriman Paket</button></li>
+            <li><button onclick="orderWithService('Pengiriman Dokumen')" class="hover:text-white text-left">&bull; Pengiriman Dokumen</button></li>
+            <li><button onclick="orderWithService('Pengiriman Barang Belanjaan')" class="hover:text-white text-left">&bull; Barang Belanjaan</button></li>
+            <li><button onclick="orderWithService('Antar Jemput Barang')" class="hover:text-white text-left">&bull; Antar Jemput Barang</button></li>
+            <li><button onclick="orderWithService('Jasa Titip Belanja')" class="hover:text-white text-left">&bull; Jasa Titip Belanja</button></li>
+            <li><button onclick="orderWithService('Pengiriman Makanan')" class="hover:text-white text-left">&bull; Pengiriman Makanan</button></li>
+            <li><button onclick="orderWithService('Pengiriman Kebutuhan Rumah Tangga')" class="hover:text-white text-left">&bull; Kebutuhan Rumah Tangga</button></li>
+            <li><button onclick="orderWithService('Layanan Pengiriman Khusus')" class="hover:text-white text-left">&bull; Pengiriman Khusus</button></li>
+          </ul>
+        </div>
+
+        <!-- Kontak & Media Sosial -->
+        <div class="lg:col-span-4 space-y-3">
+          <h4 class="font-display font-bold text-white text-base mb-3">Kontak & Operasional</h4>
+          <div class="text-xs sm:text-sm text-cream-200/80 space-y-2">
+            <div class="flex items-start gap-2">
+              <i data-lucide="phone" class="w-4 h-4 text-cream-300 shrink-0 mt-0.5"></i>
+              <span id="footer-wa-display">[Belum diatur Admin]</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <i data-lucide="map-pin" class="w-4 h-4 text-cream-300 shrink-0 mt-0.5"></i>
+              <span id="footer-address-display">[Belum diatur Admin]</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <i data-lucide="clock" class="w-4 h-4 text-cream-300 shrink-0 mt-0.5"></i>
+              <span id="footer-hours-display">[Belum diatur Admin]</span>
+            </div>
+          </div>
+          <div id="footer-socials-list" class="pt-2 flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-cream-300/70">
+        <div>&copy; <span id="copyright-year">2026</span> <strong>TIKAR</strong> — Jasa Pengiriman Barang & Kurir. Hak Cipta Dilindungi.</div>
+        <div class="flex items-center gap-4">
+          <button onclick="navigateTo('admin')" class="hover:text-white">Portal Admin</button>
+          <button onclick="navigateTo('kurir')" class="hover:text-white">Portal Kurir</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- FIREBASE & APPLICATION LOGIC -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== KONSTANTA & DATA REFERENSI ====================
+    const DEFAULT_LOGO_SRC = "1000528115.png";
+    const STATUS_STEPS = [
+      "Pesanan diterima",
+      "Kurir ditugaskan",
+      "Kurir menuju lokasi penjemputan",
+      "Barang telah dijemput",
+      "Barang dalam perjalanan",
+      "Barang telah sampai",
+      "Pesanan selesai"
+    ];
+
+    const SERVICES_CATALOG = [
+      {
+        id: "paket",
+        title: "Pengiriman Paket",
+        icon: "package",
+        desc: "Kirim paket dus, bingkisan, maupun barang dagangan antar desa maupun ke wilayah kota dengan aman dan tepat waktu."
+      },
+      {
+        id: "dokumen",
+        title: "Pengiriman Dokumen",
+        icon: "file-text",
+        desc: "Antar surat penting, berkas administrasi, undangan, atau dokumen usaha secara cepat, rahasia, dan terjaga kerapiannya."
+      },
+      {
+        id: "belanjaan",
+        title: "Pengiriman Barang Belanjaan",
+        icon: "shopping-bag",
+        desc: "Bawa pulang belanjaan dari pasar, toko, atau warung langganan langsung ke rumah tanpa repot membawa beban berat."
+      },
+      {
+        id: "antar-jemput",
+        title: "Antar Jemput Barang",
+        icon: "repeat",
+        desc: "Layanan jemput barang dari lokasi penjual/pengirim dan antarkan langsung ke tangan penerima di alamat tujuan."
+      },
+      {
+        id: "jastip",
+        title: "Jasa Titip Belanja",
+        icon: "shopping-cart",
+        desc: "Titip belikan kebutuhan harian, obat apotek, sparepart, atau barang pasar. Kurir kami siap membelanjakan dengan amanah."
+      },
+      {
+        id: "makanan",
+        title: "Pengiriman Makanan",
+        icon: "utensils",
+        desc: "Antar pesanan makanan, minuman, kue, maupun katering acara agar sampai hangat, rapi, dan tepat jam makan."
+      },
+      {
+        id: "rumah-tangga",
+        title: "Pengiriman Kebutuhan Rumah Tangga",
+        icon: "home",
+        desc: "Pengantaran galon air, tabung gas, beras, sembako, dan perlengkapan rumah tangga langsung ke dapur Anda."
+      },
+      {
+        id: "khusus",
+        title: "Layanan Pengiriman Khusus",
+        icon: "sparkles",
+        desc: "Pengiriman barang berukuran khusus, jadwal terjadwal, atau permintaan bantuan kurir lokal sesuai kebutuhan Anda."
+      }
+    ];
+
+    // ==================== STATE APLIKASI ====================
+    const STORAGE_KEY = "TIKAR_APP_DATABASE_V1";
+    const SESSION_ADMIN_KEY = "TIKAR_ADMIN_SESSION";
+    const SESSION_COURIER_KEY = "TIKAR_COURIER_SESSION";
+    const DEVICE_RESI_KEY = "TIKAR_DEVICE_RESI_LIST";
+
+    let appState = {
+      settings: {
+        waAdmin: "",
+        address: "",
+        hours: "",
+        paymentInfo: "",
+        instagram: "",
+        facebook: "",
+        logoUrl: DEFAULT_LOGO_SRC,
+        adminUser: "admin",
+        adminPass: "tikar2026"
+      },
+      orders: [],
+      couriers: [
+        {
+          id: "kurir-default-1",
+          name: "Kurir Utama TIKAR",
+          wa: "",
+          username: "kurir1",
+          pin: "1234",
+          active: true
+        }
+      ],
+      testimonials: [
+        {
+          id: "testi-1",
+          name: "Ibu Ratna",
+          role: "Warga Pedesaan",
+          text: "Sangat terbantu dengan adanya TIKAR. Mau titip belanja ke pasar atau kirim paket ke kota sekarang tinggal pesan lewat HP, kurirnya ramah dan jujur."
+        },
+        {
+          id: "testi-2",
+          name: "Pak Ridwan",
+          role: "Pelaku UMKM Lokal",
+          text: "Pengiriman makanan dan paket pelanggan saya jadi lebih cepat. Nomor resinya jelas sehingga pembeli bisa pantau langsung."
+        },
+        {
+          id: "testi-3",
+          name: "Mbak Nisa",
+          role: "Pelanggan Setia",
+          text: "Sesuai slogannya, tenang bae insya Allah amanah. Dokumen penting sampai tujuan dengan selamat tanpa lecet."
+        }
+      ]
+    };
+
+    let currentView = "beranda";
+    let currentAdminTab = "pesanan";
+    let currentCourierTab = "aktif";
+    let lastCreatedResi = "";
+    let db = null;
+    let firestoreAppId = "tikar-delivery-app";
+    let isCloudReady = false;
+
+    // ==================== INISIALISASI DATABASE (LOCAL + FIRESTORE REAL-TIME) ====================
+    function loadFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            ...appState,
+            ...parsed,
+            settings: { ...appState.settings, ...(parsed.settings || {}) }
+          };
+        }
+      } catch (e) {
+        console.warn("Gagal membaca penyimpanan lokal:", e);
+      }
+    }
+
+    function saveToLocalStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn("Penyimpanan lokal penuh:", e);
+      }
+    }
+
+    async function persistStateToDatabase() {
+      saveToLocalStorage();
+      if (isCloudReady && db) {
+        try {
+          const stateDocRef = doc(db, "artifacts", firestoreAppId, "public", "data", "tikar_store", "main_state");
+          await setDoc(stateDocRef, {
+            payload: JSON.stringify(appState),
+            updatedAt: new Date().toISOString()
+          });
+        } catch (err) {
+          console.warn("Sinkronisasi cloud tertunda, tersimpan di lokal:", err);
+        }
+      }
+    }
+
+    async function initCloudSync() {
+      try {
+        if (typeof __firebase_config === "undefined") return;
+        const firebaseConfig = JSON.parse(__firebase_config);
+        firestoreAppId = typeof __app_id !== "undefined" ? __app_id : "tikar-delivery-app";
+        const fbApp = initializeApp(firebaseConfig);
+        const auth = getAuth(fbApp);
+        db = getFirestore(fbApp);
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        if (!auth.currentUser) return;
+        isCloudReady = true;
+
+        const stateDocRef = doc(db, "artifacts", firestoreAppId, "public", "data", "tikar_store", "main_state");
+        const snap = await getDoc(stateDocRef);
+        if (!snap.exists()) {
+          await persistStateToDatabase();
+        }
+
+        onSnapshot(
+          stateDocRef,
+          (snapshot) => {
+            if (snapshot.exists()) {
+              const data = snapshot.data();
+              if (data && data.payload) {
+                const remoteState = JSON.parse(data.payload);
+                appState = {
+                  ...appState,
+                  ...remoteState,
+                  settings: { ...appState.settings, ...(remoteState.settings || {}) }
+                };
+                saveToLocalStorage();
+                refreshAllUI();
+              }
+            }
+          },
+          (error) => {
+            console.warn("Listener real-time error:", error);
+          }
+        );
+      } catch (err) {
+        console.warn("Berjalan dalam mode penyimpanan lokal persisten:", err);
+      }
+    }
+
+    // ==================== HELPER UI & UTILITAS ====================
+    window.showToast = function (message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const colors = {
+        success: "bg-emerald-700 text-white border-emerald-500",
+        error: "bg-red-700 text-white border-red-500",
+        info: "bg-maroon-900 text-white border-maroon-700"
+      };
+      toast.className = `pointer-events-auto p-3.5 rounded-2xl shadow-xl border text-xs sm:text-sm font-medium flex items-center justify-between gap-3 fade-in ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <span>${message}</span>
+        <button onclick="this.parentElement.remove()" class="opacity-80 hover:opacity-100 font-bold px-1">&times;</button>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 4200);
+    };
+
+    window.openCustomModal = function (title, bodyHtml, buttons = []) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-body").innerHTML = bodyHtml;
+      const actionsEl = document.getElementById("modal-actions");
+      actionsEl.innerHTML = "";
+      buttons.forEach((btn) => {
+        const b = document.createElement("button");
+        b.textContent = btn.label;
+        b.className = btn.className || "px-4 py-2 rounded-xl text-sm font-semibold bg-maroon-800 text-white";
+        b.onclick = () => {
+          if (btn.onClick) btn.onClick();
+          if (btn.closeOnClick !== false) closeCustomModal();
+        };
+        actionsEl.appendChild(b);
+      });
+      const modal = document.getElementById("custom-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.closeCustomModal = function () {
+      const modal = document.getElementById("custom-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    window.handleLogoFallback = function (imgEl) {
+      if (imgEl.dataset.fallbackApplied) return;
+      imgEl.dataset.fallbackApplied = "true";
+      imgEl.src = "https://placehold.co/400x400/6B1018/FAF3E8?text=TIKAR";
+    };
+
+    function formatRupiah(num) {
+      const n = Number(num) || 0;
+      return "Rp " + n.toLocaleString("id-ID");
+    }
+
+    function formatDateTime(iso) {
+      if (!iso) return "-";
+      const d = new Date(iso);
+      return d.toLocaleDateString("id-ID", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      }) + " WIB";
+    }
+
+    function sanitizeWaNumber(raw) {
+      if (!raw) return "";
+      let digits = String(raw).replace(/\D/g, "");
+      if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+      return digits;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // ==================== NAVIGASI HALAMAN ====================
+    window.navigateTo = function (viewName) {
+      currentView = viewName;
+      document.querySelectorAll(".view-section").forEach((el) => el.classList.add("hidden"));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.remove("hidden");
+
+      // Highlight active nav
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        if (btn.dataset.nav === viewName) {
+          btn.classList.add("bg-maroon-800", "text-white");
+          btn.classList.remove("text-maroon-900", "hover:bg-cream-100");
+        } else {
+          btn.classList.remove("bg-maroon-800", "text-white");
+          btn.classList.add("text-maroon-900", "hover:bg-cream-100");
+        }
+      });
+
+      if (viewName === "admin") checkAdminAuthUI();
+      if (viewName === "kurir") checkCourierAuthUI();
+      if (viewName === "lacak") renderDeviceRecentResi();
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.toggleMobileMenu = function (forceState) {
+      const menu = document.getElementById("mobile-menu");
+      if (typeof forceState === "boolean") {
+        menu.classList.toggle("hidden", !forceState);
+      } else {
+        menu.classList.toggle("hidden");
+      }
+    };
+
+    window.togglePortalMenu = function (forceState) {
+      const dd = document.getElementById("portal-dropdown");
+      if (typeof forceState === "boolean") {
+        dd.classList.toggle("hidden", !forceState);
+      } else {
+        dd.classList.toggle("hidden");
+      }
+    };
+
+    document.addEventListener("click", (e) => {
+      const dd = document.getElementById("portal-dropdown");
+      const btn = document.getElementById("portal-menu-btn");
+      if (dd && btn && !dd.contains(e.target) && !btn.contains(e.target)) {
+        dd.classList.add("hidden");
+      }
+    });
+
+    // ==================== WHATSAPP & BERBAGI ====================
+    window.openWhatsAppAdmin = function (customMessage = "") {
+      const wa = sanitizeWaNumber(appState.settings.waAdmin);
+      if (!wa) {
+        openCustomModal(
+          "Nomor WhatsApp Admin Belum Diatur",
+          `<p>Pengelola belum mengisi nomor WhatsApp Admin di pengaturan sistem.</p>
+           <p class="mt-2 text-xs text-gray-500">Jika Anda adalah Admin TIKAR, silakan masuk ke Dashboard Admin &rarr; Pengaturan Bisnis untuk mengisi nomor WhatsApp.</p>`,
+          [
+            { label: "Tutup", className: "px-4 py-2 rounded-xl text-sm font-semibold bg-gray-100 text-gray-700" },
+            { label: "Ke Pengaturan Admin", className: "px-4 py-2 rounded-xl text-sm font-semibold bg-maroon-800 text-white", onClick: () => navigateTo("admin") }
+          ]
+        );
+        return;
+      }
+      const msg = customMessage || "Halo Admin TIKAR, saya ingin bertanya mengenai layanan pengiriman barang.";
+      window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, "_blank");
+    };
+
+    window.shareWebsiteWhatsApp = function () {
+      const text = `Butuh jasa pengiriman paket, dokumen, makanan, atau titip belanja desa & kota? Gunakan *TIKAR* — Tenang Bae, Insya Allah Kami Amanah dan Ramah!\n\nPesan & lacak pengiriman di sini: ${window.location.href}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+    };
+
+    // ==================== RENDER HALAMAN BERANDA & LAYANAN ====================
+    function renderServices() {
+      const homeGrid = document.getElementById("home-services-grid");
+      const allGrid = document.getElementById("all-services-grid");
+
+      const cardsHtml = SERVICES_CATALOG.map(
+        (srv) => `
+        <div class="bg-white rounded-2xl border border-cream-300 p-5 shadow-soft flex flex-col justify-between hover:border-maroon-700 transition group">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-maroon-100 group-hover:bg-maroon-800 text-maroon-800 group-hover:text-white flex items-center justify-center mb-4 transition">
+              <i data-lucide="${srv.icon}" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-maroon-950 mb-2">${srv.title}</h3>
+            <p class="text-xs sm:text-sm text-gray-600 leading-relaxed mb-5">${srv.desc}</p>
+          </div>
+          <button onclick="orderWithService('${srv.title}')" class="w-full py-2.5 px-4 rounded-xl bg-cream-100 hover:bg-maroon-800 text-maroon-900 hover:text-white font-semibold text-sm transition flex items-center justify-center gap-2">
+            <span>Pesan Layanan Ini</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `
+      ).join("");
+
+      if (homeGrid) homeGrid.innerHTML = cardsHtml;
+      if (allGrid) allGrid.innerHTML = cardsHtml;
+    }
+
+    window.orderWithService = function (serviceName) {
+      navigateTo("pesan");
+      resetOrderFormView();
+      const select = document.getElementById("ord-jenis");
+      if (select) select.value = serviceName;
+      showToast(`Layanan "${serviceName}" dipilih. Silakan lengkapi formulir.`, "info");
+    };
+
+    function renderTestimonials() {
+      const homeContainer = document.getElementById("home-testimonials-grid");
+      if (!homeContainer) return;
+      homeContainer.innerHTML = appState.testimonials
+        .map(
+          (t) => `
+        <div class="bg-white rounded-2xl border border-cream-300 p-6 shadow-soft flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-1 text-amber-500 mb-3">
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+            </div>
+            <p class="text-sm text-gray-700 italic leading-relaxed mb-4">"${escapeHtml(t.text)}"</p>
+          </div>
+          <div class="pt-3 border-t border-cream-200 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-maroon-800 text-white font-bold text-xs flex items-center justify-center">
+              ${escapeHtml(t.name.charAt(0).toUpperCase())}
+            </div>
+            <div>
+              <div class="font-bold text-sm text-maroon-950">${escapeHtml(t.name)}</div>
+              <div class="text-xs text-gray-500">${escapeHtml(t.role)}</div>
+            </div>
+          </div>
+        </div>
+      `
+        )
+        .join("");
+    }
+
+    function applyBusinessSettingsToUI() {
+      const s = appState.settings;
+      const notSet = "[Belum diatur Admin - Silakan isi di Dashboard Admin]";
+
+      // Logo sync
+      const logoSrc = s.logoUrl || DEFAULT_LOGO_SRC;
+      ["nav-logo-img", "hero-logo-img", "contact-logo-img", "footer-logo-img"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          delete el.dataset.fallbackApplied;
+          el.src = logoSrc;
+        }
+      });
+
+      // Setup reminder banner
+      const banner = document.getElementById("admin-setup-banner");
+      if (!s.waAdmin || !s.address) {
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+
+      // Displays
+      document.getElementById("home-hours-display").textContent = s.hours || notSet;
+      document.getElementById("home-address-display").textContent = s.address || notSet;
+      document.getElementById("contact-wa-display").textContent = s.waAdmin ? `+${sanitizeWaNumber(s.waAdmin)}` : notSet;
+      document.getElementById("contact-address-display").textContent = s.address || notSet;
+      document.getElementById("contact-hours-display").textContent = s.hours || notSet;
+
+      document.getElementById("footer-wa-display").textContent = s.waAdmin ? `WA: +${sanitizeWaNumber(s.waAdmin)}` : notSet;
+      document.getElementById("footer-address-display").textContent = s.address || notSet;
+      document.getElementById("footer-hours-display").textContent = s.hours || notSet;
+
+      const payPreview = document.getElementById("order-payment-info-preview");
+      if (payPreview) {
+        payPreview.textContent = s.paymentInfo ? `Info Rekening/E-Wallet Resmi: ${s.paymentInfo}` : "";
+      }
+
+      // Socials
+      const socials = [];
+      if (s.instagram) socials.push({ label: "Instagram", url: s.instagram, icon: "instagram" });
+      if (s.facebook) socials.push({ label: "Facebook / Media Sosial", url: s.facebook, icon: "globe" });
+
+      const contactSocialEl = document.getElementById("contact-socials-list");
+      const footerSocialEl = document.getElementById("footer-socials-list");
+
+      if (socials.length === 0) {
+        const emptyBadge = `<span class="text-xs text-gray-400 italic">Link media sosial belum ditambahkan Admin</span>`;
+        if (contactSocialEl) contactSocialEl.innerHTML = emptyBadge;
+        if (footerSocialEl) footerSocialEl.innerHTML = "";
+      } else {
+        const linksHtml = socials
+          .map(
+            (soc) => `
+          <a href="${escapeHtml(soc.url)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cream-100 hover:bg-maroon-800 text-maroon-900 hover:text-white text-xs font-semibold transition">
+            <i data-lucide="${soc.icon}" class="w-4 h-4"></i>
+            <span>${soc.label}</span>
+          </a>
+        `
+          )
+          .join("");
+        if (contactSocialEl) contactSocialEl.innerHTML = linksHtml;
+        if (footerSocialEl) footerSocialEl.innerHTML = linksHtml;
+      }
+    }
+
+    // ==================== FORMULIR PEMESANAN ====================
+    function generateUniqueResi() {
+      const year = new Date().getFullYear();
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      const resi = `TKR-${year}${rand}`;
+      const exists = appState.orders.some((o) => o.resi === resi);
+      return exists ? generateUniqueResi() : resi;
+    }
+
+    window.submitOrderForm = async function (e) {
+      e.preventDefault();
+      const nama = document.getElementById("ord-nama").value.trim();
+      const wa = document.getElementById("ord-wa").value.trim();
+      const jemput = document.getElementById("ord-jemput").value.trim();
+      const tujuan = document.getElementById("ord-tujuan").value.trim();
+      const jenis = document.getElementById("ord-jenis").value;
+      const berat = document.getElementById("ord-berat").value.trim();
+      const deskripsi = document.getElementById("ord-deskripsi").value.trim();
+      const catatan = document.getElementById("ord-catatan").value.trim();
+      const pembayaran = document.querySelector('input[name="ord-pembayaran"]:checked')?.value || "Tunai";
+
+      if (!nama || !wa || !jemput || !tujuan || !berat || !deskripsi) {
+        showToast("Mohon lengkapi semua kolom wajib bertanda bintang (*).", "error");
+        return;
+      }
+
+      const now = new Date().toISOString();
+      const resi = generateUniqueResi();
+      const newOrder = {
+        id: "ord-" + Date.now(),
+        resi,
+        customerName: nama,
+        customerWa: wa,
+        pickupAddress: jemput,
+        destinationAddress: tujuan,
+        serviceType: jenis,
+        itemWeight: berat,
+        itemDescription: deskripsi,
+        notes: catatan,
+        paymentMethod: pembayaran,
+        paymentStatus: "Menunggu Konfirmasi",
+        shippingFee: 0,
+        status: "Pesanan diterima",
+        rejectReason: "",
+        courierId: "",
+        courierName: "",
+        proofImage: "",
+        createdAt: now,
+        history: [
+          {
+            status: "Pesanan diterima",
+            timestamp: now,
+            note: "Pesanan berhasil dibuat oleh pelanggan melalui website TIKAR."
+          }
+        ]
+      };
+
+      appState.orders.unshift(newOrder);
+      await persistStateToDatabase();
+
+      // Save resi to device memory for easy tracking
+      saveDeviceResi(resi);
+      lastCreatedResi = resi;
+
+      // Show receipt UI
+      document.getElementById("order-form-card").classList.add("hidden");
+      document.getElementById("order-success-card").classList.remove("hidden");
+      document.getElementById("created-resi-number").textContent = resi;
+
+      const waText =
+        `Halo Admin *TIKAR*, saya ingin konfirmasi pesanan pengiriman baru:\n\n` +
+        `• *No. Resi:* ${resi}\n` +
+        `• *Nama:* ${nama}\n` +
+        `• *No. WA:* ${wa}\n` +
+        `• *Layanan:* ${jenis}\n` +
+        `• *Jemput:* ${jemput}\n` +
+        `• *Tujuan:* ${tujuan}\n` +
+        `• *Barang:* ${deskripsi} (${berat})\n` +
+        `• *Pembayaran:* ${pembayaran}\n` +
+        (catatan ? `• *Catatan:* ${catatan}\n` : "") +
+        `\nMohon informasi tarif ongkos kirim & penugasan kurir. Terima kasih!`;
+
+      document.getElementById("btn-send-order-wa").onclick = () => openWhatsAppAdmin(waText);
+      showToast(`Pesanan berhasil dibuat! Nomor Resi: ${resi}`, "success");
+      refreshAllUI();
+    };
+
+    window.resetOrderFormView = function () {
+      document.getElementById("order-form").reset();
+      document.getElementById("order-form-card").classList.remove("hidden");
+      document.getElementById("order-success-card").classList.add("hidden");
+    };
+
+    window.copyResiToClipboard = function () {
+      const resi = document.getElementById("created-resi-number").textContent;
+      const temp = document.createElement("textarea");
+      temp.value = resi;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+      showToast(`Nomor Resi ${resi} disalin!`, "success");
+    };
+
+    window.trackCreatedOrder = function () {
+      navigateTo("lacak");
+      if (lastCreatedResi) {
+        document.getElementById("track-resi-input").value = lastCreatedResi;
+        searchAndRenderTracking(lastCreatedResi);
+      }
+    };
+
+    function saveDeviceResi(resi) {
+      try {
+        const list = JSON.parse(localStorage.getItem(DEVICE_RESI_KEY) || "[]");
+        if (!list.includes(resi)) {
+          list.unshift(resi);
+          localStorage.setItem(DEVICE_RESI_KEY, JSON.stringify(list.slice(0, 5)));
+        }
+      } catch (e) {}
+    }
+
+    function renderDeviceRecentResi() {
+      try {
+        const list = JSON.parse(localStorage.getItem(DEVICE_RESI_KEY) || "[]");
+        const wrapper = document.getElementById("device-recent-resi");
+        const container = document.getElementById("device-recent-resi-list");
+        if (list.length === 0) {
+          wrapper.classList.add("hidden");
+          return;
+        }
+        wrapper.classList.remove("hidden");
+        container.innerHTML = list
+          .map(
+            (r) => `
+          <button type="button" onclick="document.getElementById('track-resi-input').value='${r}'; searchAndRenderTracking('${r}')" class="px-3 py-1.5 rounded-lg bg-cream-100 hover:bg-maroon-800 text-maroon-900 hover:text-white text-xs font-bold transition">
+            ${r}
+          </button>
+        `
+          )
+          .join("");
+      } catch (e) {}
+    }
+
+    // ==================== PELACAKAN PENGIRIMAN ====================
+    window.handleQuickTrack = function (e) {
+      e.preventDefault();
+      const val = document.getElementById("quick-resi-input").value.trim().toUpperCase();
+      if (!val) {
+        showToast("Masukkan nomor resi terlebih dahulu.", "error");
+        return;
+      }
+      navigateTo("lacak");
+      document.getElementById("track-resi-input").value = val;
+      searchAndRenderTracking(val);
+    };
+
+    window.handleTrackSubmit = function (e) {
+      e.preventDefault();
+      const val = document.getElementById("track-resi-input").value.trim().toUpperCase();
+      searchAndRenderTracking(val);
+    };
+
+    window.searchAndRenderTracking = function (resiQuery) {
+      const resultBox = document.getElementById("tracking-result-container");
+      const notFoundBox = document.getElementById("tracking-not-found");
+      const order = appState.orders.find((o) => o.resi.toUpperCase() === resiQuery.toUpperCase());
+
+      if (!order) {
+        resultBox.classList.add("hidden");
+        notFoundBox.classList.remove("hidden");
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      notFoundBox.classList.add("hidden");
+      resultBox.classList.remove("hidden");
+
+      const currentStepIdx = STATUS_STEPS.indexOf(order.status);
+      const isRejected = order.status === "Pesanan ditolak";
+
+      const timelineHtml = isRejected
+        ? `
+        <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-900">
+          <div class="font-bold text-base flex items-center gap-2"><i data-lucide="x-circle" class="w-5 h-5"></i> Pesanan Ditolak / Dibatalkan</div>
+          <p class="text-sm mt-1">Alasan: ${escapeHtml(order.rejectReason || "Dibatalkan oleh Admin")}</p>
+        </div>
+      `
+        : STATUS_STEPS.map((step, idx) => {
+            const historyEntry = [...(order.history || [])].reverse().find((h) => h.status === step);
+            const isCompleted = currentStepIdx >= idx;
+            const isCurrent = currentStepIdx === idx;
+            return `
+            <div class="relative pl-8 pb-6 last:pb-0">
+              ${idx < STATUS_STEPS.length - 1 ? `<div class="absolute left-[11px] top-6 bottom-0 w-0.5 ${isCompleted && currentStepIdx > idx ? "bg-maroon-800" : "bg-cream-300"}"></div>` : ""}
+              <div class="absolute left-0 top-1 w-6 h-6 rounded-full flex items-center justify-center ${
+                isCurrent
+                  ? "bg-maroon-800 text-white ring-4 ring-maroon-200"
+                  : isCompleted
+                  ? "bg-emerald-600 text-white"
+                  : "bg-cream-200 text-gray-400"
+              }">
+                ${isCompleted ? `<i data-lucide="check" class="w-3.5 h-3.5"></i>` : `<span class="w-2 h-2 rounded-full bg-gray-400"></span>`}
+              </div>
+              <div>
+                <div class="font-display font-bold text-sm sm:text-base ${isCompleted ? "text-maroon-950" : "text-gray-400"}">
+                  ${step}
+                  ${isCurrent ? `<span class="ml-2 text-[11px] bg-maroon-100 text-maroon-800 px-2 py-0.5 rounded-full">Status Terkini</span>` : ""}
+                </div>
+                ${
+                  historyEntry
+                    ? `<div class="text-xs text-gray-500 mt-0.5">${formatDateTime(historyEntry.timestamp)}</div>
+                       ${historyEntry.note ? `<div class="text-xs text-gray-700 mt-1 bg-cream-50 px-3 py-1.5 rounded-lg border border-cream-200">${escapeHtml(historyEntry.note)}</div>` : ""}`
+                    : `<div class="text-xs text-gray-400 mt-0.5">Menunggu tahap ini</div>`
+                }
+              </div>
+            </div>
+          `;
+          }).join("");
+
+      resultBox.innerHTML = `
+        <div class="bg-white rounded-3xl shadow-soft border border-cream-300 p-6 sm:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-cream-200">
+            <div>
+              <span class="text-xs font-bold uppercase text-maroon-700">Nomor Resi Pengiriman</span>
+              <h2 class="font-display font-extrabold text-2xl text-maroon-950">${escapeHtml(order.resi)}</h2>
+              <div class="text-xs text-gray-500 mt-0.5">Dipesan pada: ${formatDateTime(order.createdAt)}</div>
+            </div>
+            <div class="text-left sm:text-right">
+              <span class="inline-block px-3.5 py-1.5 rounded-full text-xs font-bold ${
+                isRejected ? "bg-red-100 text-red-800" : order.status === "Pesanan selesai" ? "bg-emerald-100 text-emerald-800" : "bg-maroon-100 text-maroon-800"
+              }">
+                ${escapeHtml(order.status)}
+              </span>
+              <div class="text-xs text-gray-600 mt-1.5">
+                Ongkir: <strong>${order.shippingFee > 0 ? formatRupiah(order.shippingFee) : "Menunggu konfirmasi Admin"}</strong>
+                &bull; <span class="${order.paymentStatus === "Sudah Lunas" ? "text-emerald-700 font-bold" : "text-amber-700 font-semibold"}">${escapeHtml(order.paymentStatus)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-5 border-b border-cream-200 text-sm">
+            <div class="bg-cream-50 p-4 rounded-2xl border border-cream-200">
+              <div class="text-xs font-bold text-gray-400 uppercase mb-1">Penjemputan</div>
+              <div class="font-bold text-maroon-950">${escapeHtml(order.customerName)}</div>
+              <div class="text-gray-700 mt-1">${escapeHtml(order.pickupAddress)}</div>
+            </div>
+            <div class="bg-cream-50 p-4 rounded-2xl border border-cream-200">
+              <div class="text-xs font-bold text-gray-400 uppercase mb-1">Tujuan Pengiriman</div>
+              <div class="font-bold text-maroon-950">${escapeHtml(order.serviceType)}</div>
+              <div class="text-gray-700 mt-1">${escapeHtml(order.destinationAddress)}</div>
+            </div>
+            <div class="bg-cream-50 p-4 rounded-2xl border border-cream-200">
+              <div class="text-xs font-bold text-gray-400 uppercase mb-1">Detail Barang</div>
+              <div class="text-gray-800">${escapeHtml(order.itemDescription)} (${escapeHtml(order.itemWeight)})</div>
+              <div class="text-xs text-gray-500 mt-1">Metode Bayar: ${escapeHtml(order.paymentMethod)}</div>
+            </div>
+            <div class="bg-cream-50 p-4 rounded-2xl border border-cream-200">
+              <div class="text-xs font-bold text-gray-400 uppercase mb-1">Kurir Bertugas</div>
+              <div class="font-bold text-maroon-950">${escapeHtml(order.courierName || "Belum ditugaskan")}</div>
+              <div class="text-xs text-gray-500 mt-1">Kurir resmi TIKAR</div>
+            </div>
+          </div>
+
+          ${
+            order.proofImage
+              ? `<div class="py-5 border-b border-cream-200">
+                  <h3 class="font-display font-bold text-base text-maroon-950 mb-3">Foto Bukti Pengiriman</h3>
+                  <img src="${order.proofImage}" alt="Bukti Pengiriman" class="max-h-72 rounded-2xl border border-cream-300 shadow-xs object-contain" />
+                </div>`
+              : ""
+          }
+
+          <div class="pt-5">
+            <h3 class="font-display font-bold text-lg text-maroon-950 mb-4">Riwayat Perjalanan Paket</h3>
+            <div>${timelineHtml}</div>
+          </div>
+        </div>
+      `;
+      if (window.lucide) lucide.createIcons();
+    };
+
+    // ==================== DASHBOARD ADMIN ====================
+    function isAdminLoggedIn() {
+      return sessionStorage.getItem(SESSION_ADMIN_KEY) === "true";
+    }
+
+    function checkAdminAuthUI() {
+      const loginBox = document.getElementById("admin-login-box");
+      const panel = document.getElementById("admin-dashboard-panel");
+      if (isAdminLoggedIn()) {
+        loginBox.classList.add("hidden");
+        panel.classList.remove("hidden");
+        renderAdminDashboard();
+      } else {
+        loginBox.classList.remove("hidden");
+        panel.classList.add("hidden");
+      }
+    }
+
+    window.handleAdminLogin = function (e) {
+      e.preventDefault();
+      const u = document.getElementById("admin-login-user").value.trim();
+      const p = document.getElementById("admin-login-pass").value.trim();
+      if (u === appState.settings.adminUser && p === appState.settings.adminPass) {
+        sessionStorage.setItem(SESSION_ADMIN_KEY, "true");
+        showToast("Selamat datang di Dashboard Admin TIKAR!", "success");
+        checkAdminAuthUI();
+      } else {
+        showToast("Username atau kata sandi Admin salah.", "error");
+      }
+    };
+
+    window.logoutAdmin = function () {
+      sessionStorage.removeItem(SESSION_ADMIN_KEY);
+      showToast("Anda telah keluar dari Dashboard Admin.", "info");
+      checkAdminAuthUI();
+    };
+
+    window.switchAdminTab = function (tabName) {
+      currentAdminTab = tabName;
+      document.querySelectorAll(".admin-tab-content").forEach((el) => el.classList.add("hidden"));
+      document.getElementById(`admintab-${tabName}`).classList.remove("hidden");
+
+      document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
+        if (btn.dataset.admintab === tabName) {
+          btn.classList.add("bg-maroon-800", "text-white");
+          btn.classList.remove("bg-white", "text-maroon-900", "border", "border-cream-300");
+        } else {
+          btn.classList.remove("bg-maroon-800", "text-white");
+          btn.classList.add("bg-white", "text-maroon-900", "border", "border-cream-300");
+        }
+      });
+      renderAdminDashboard();
+    };
+
+    function renderAdminDashboard() {
+      if (!isAdminLoggedIn()) return;
+
+      // Stats
+      const total = appState.orders.length;
+      const done = appState.orders.filter((o) => o.status === "Pesanan selesai").length;
+      const rejected = appState.orders.filter((o) => o.status === "Pesanan ditolak").length;
+      const active = total - done - rejected;
+      const revenue = appState.orders
+        .filter((o) => o.paymentStatus === "Sudah Lunas" && o.status !== "Pesanan ditolak")
+        .reduce((acc, o) => acc + (Number(o.shippingFee) || 0), 0);
+
+      document.getElementById("stat-total-orders").textContent = total;
+      document.getElementById("stat-active-orders").textContent = active;
+      document.getElementById("stat-completed-orders").textContent = done;
+      document.getElementById("stat-rejected-orders").textContent = rejected;
+      document.getElementById("stat-revenue").textContent = formatRupiah(revenue);
+
+      renderAdminOrders();
+      renderAdminCouriers();
+      renderAdminCustomersAndTransactions();
+      renderAdminTestimonials();
+      populateAdminSettingsForm();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.renderAdminOrders = function () {
+      const listEl = document.getElementById("admin-orders-list");
+      if (!listEl) return;
+
+      const keyword = (document.getElementById("admin-search-order")?.value || "").toLowerCase();
+      const filterStatus = document.getElementById("admin-filter-status")?.value || "ALL";
+
+      const filtered = appState.orders.filter((o) => {
+        const matchStatus = filterStatus === "ALL" || o.status === filterStatus;
+        const matchKey =
+          !keyword ||
+          o.resi.toLowerCase().includes(keyword) ||
+          o.customerName.toLowerCase().includes(keyword) ||
+          o.pickupAddress.toLowerCase().includes(keyword) ||
+          o.destinationAddress.toLowerCase().includes(keyword);
+        return matchStatus && matchKey;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="bg-white rounded-2xl border border-cream-300 p-8 text-center text-gray-500 text-sm">Belum ada data pesanan yang sesuai filter.</div>`;
+        return;
+      }
+
+      const courierOptions = appState.couriers
+        .map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
+        .join("");
+
+      const statusOptions = [...STATUS_STEPS, "Pesanan ditolak"]
+        .map((st) => `<option value="${st}">${st}</option>`)
+        .join("");
+
+      listEl.innerHTML = filtered
+        .map(
+          (o) => `
+        <div class="bg-white rounded-2xl border border-cream-300 p-5 shadow-xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-cream-200">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-display font-extrabold text-lg text-maroon-900">${escapeHtml(o.resi)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                  o.status === "Pesanan ditolak"
+                    ? "bg-red-100 text-red-800"
+                    : o.status === "Pesanan selesai"
+                    ? "bg-emerald-100 text-emerald-800"
+                    : "bg-amber-100 text-amber-900"
+                }">${escapeHtml(o.status)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                  o.paymentStatus === "Sudah Lunas" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-gray-100 text-gray-700"
+                }">${escapeHtml(o.paymentMethod)} &bull; ${escapeHtml(o.paymentStatus)}</span>
+              </div>
+              <div class="text-xs text-gray-500 mt-1">${formatDateTime(o.createdAt)} &bull; Layanan: <strong>${escapeHtml(o.serviceType)}</strong></div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="notifyCustomerWhatsApp('${o.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WA Pelanggan
+              </button>
+              <button onclick="rejectOrderPrompt('${o.id}')" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold">
+                Tolak Pesanan
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+            <div class="bg-cream-50 p-3 rounded-xl">
+              <div class="font-bold text-maroon-950">${escapeHtml(o.customerName)} (${escapeHtml(o.customerWa)})</div>
+              <div class="text-gray-600 mt-1"><strong>Jemput:</strong> ${escapeHtml(o.pickupAddress)}</div>
+              <div class="text-gray-600 mt-1"><strong>Tujuan:</strong> ${escapeHtml(o.destinationAddress)}</div>
+            </div>
+            <div class="bg-cream-50 p-3 rounded-xl">
+              <div class="font-bold text-maroon-950">Barang (${escapeHtml(o.itemWeight)})</div>
+              <div class="text-gray-700 mt-1">${escapeHtml(o.itemDescription)}</div>
+              ${o.notes ? `<div class="text-amber-800 mt-1"><strong>Catatan:</strong> ${escapeHtml(o.notes)}</div>` : ""}
+            </div>
+            <div class="bg-cream-50 p-3 rounded-xl space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-bold text-gray-500">Edit Nomor Resi</label>
+                  <input type="text" id="edit-resi-${o.id}" value="${escapeHtml(o.resi)}" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-cream-300 text-xs font-bold uppercase" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-gray-500">Tarif Ongkir (Rp)</label>
+                  <input type="number" id="edit-fee-${o.id}" value="${o.shippingFee || 0}" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-cream-300 text-xs font-bold" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-bold text-gray-500">Status Pembayaran</label>
+                  <select id="edit-pay-${o.id}" class="w-full px-2 py-1.5 rounded-lg bg-white border border-cream-300 text-xs font-semibold">
+                    <option value="Menunggu Konfirmasi" ${o.paymentStatus === "Menunggu Konfirmasi" ? "selected" : ""}>Menunggu Konfirmasi</option>
+                    <option value="Belum Dibayar" ${o.paymentStatus === "Belum Dibayar" ? "selected" : ""}>Belum Dibayar</option>
+                    <option value="Sudah Lunas" ${o.paymentStatus === "Sudah Lunas" ? "selected" : ""}>Sudah Lunas</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-gray-500">Tugaskan Kurir</label>
+                  <select id="edit-courier-${o.id}" class="w-full px-2 py-1.5 rounded-lg bg-white border border-cream-300 text-xs font-semibold">
+                    <option value="">-- Pilih Kurir --</option>
+                    ${courierOptions.replace(`value="${o.courierId}"`, `value="${o.courierId}" selected`)}
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-gray-500">Update Status Pengiriman</label>
+                <select id="edit-status-${o.id}" class="w-full px-2 py-1.5 rounded-lg bg-white border border-cream-300 text-xs font-bold text-maroon-900">
+                  ${statusOptions.replace(`value="${o.status}"`, `value="${o.status}" selected`)}
+                </select>
+              </div>
+              <button onclick="saveOrderAdminUpdate('${o.id}')" class="w-full bg-maroon-800 hover:bg-maroon-900 text-white font-bold py-2 rounded-xl text-xs transition">
+                Simpan Perubahan Pesanan
+              </button>
+            </div>
+          </div>
+        </div>
+      `
+        )
+        .join("");
+    };
+
+    window.saveOrderAdminUpdate = async function (orderId) {
+      const order = appState.orders.find((o) => o.id === orderId);
+      if (!order) return;
+
+      const newResi = document.getElementById(`edit-resi-${orderId}`).value.trim().toUpperCase();
+      const newFee = Number(document.getElementById(`edit-fee-${orderId}`).value) || 0;
+      const newPay = document.getElementById(`edit-pay-${orderId}`).value;
+      const newCourierId = document.getElementById(`edit-courier-${orderId}`).value;
+      let newStatus = document.getElementById(`edit-status-${orderId}`).value;
+
+      if (newResi) order.resi = newResi;
+      order.shippingFee = newFee;
+      order.paymentStatus = newPay;
+
+      if (newCourierId) {
+        const courier = appState.couriers.find((c) => c.id === newCourierId);
+        order.courierId = newCourierId;
+        order.courierName = courier ? courier.name : "";
+        if (order.status === "Pesanan diterima" && newStatus === "Pesanan diterima") {
+          newStatus = "Kurir ditugaskan";
+        }
+      } else {
+        order.courierId = "";
+        order.courierName = "";
+      }
+
+      if (order.status !== newStatus) {
+        order.status = newStatus;
+        order.history.push({
+          status: newStatus,
+          timestamp: new Date().toISOString(),
+          note: newStatus === "Kurir ditugaskan" && order.courierName ? `Kurir ${order.courierName} ditugaskan oleh Admin.` : `Status diperbarui oleh Admin.`
+        });
+      }
+
+      await persistStateToDatabase();
+      showToast(`Pesanan ${order.resi} berhasil diperbarui!`, "success");
+      renderAdminDashboard();
+    };
+
+    window.rejectOrderPrompt = function (orderId) {
+      const order = appState.orders.find((o) => o.id === orderId);
+      if (!order) return;
+      openCustomModal(
+        `Tolak Pesanan ${order.resi}`,
+        `<p class="mb-2">Masukkan alasan penolakan pesanan untuk diinformasikan kepada pelanggan:</p>
+         <input type="text" id="reject-reason-input" placeholder="Contoh: Lokasi di luar jangkauan sementara" class="w-full px-3 py-2 rounded-xl border border-cream-300 text-sm" />`,
+        [
+          { label: "Batal", className: "px-4 py-2 rounded-xl text-sm font-semibold bg-gray-100 text-gray-700" },
+          {
+            label: "Konfirmasi Tolak",
+            className: "px-4 py-2 rounded-xl text-sm font-semibold bg-red-700 text-white",
+            onClick: async () => {
+              const reason = document.getElementById("reject-reason-input").value.trim() || "Ditolak oleh Admin";
+              order.status = "Pesanan ditolak";
+              order.rejectReason = reason;
+              order.history.push({
+                status: "Pesanan ditolak",
+                timestamp: new Date().toISOString(),
+                note: `Alasan: ${reason}`
+              });
+              await persistStateToDatabase();
+              showToast(`Pesanan ${order.resi} telah ditolak.`, "info");
+              renderAdminDashboard();
+            }
+          }
+        ]
+      );
+    };
+
+    window.notifyCustomerWhatsApp = function (orderId) {
+      const o = appState.orders.find((item) => item.id === orderId);
+      if (!o) return;
+      const wa = sanitizeWaNumber(o.customerWa);
+      const msg =
+        `Halo Kak *${o.customerName}*, berikut update pesanan pengiriman *TIKAR* Anda:\n\n` +
+        `• *No. Resi:* ${o.resi}\n` +
+        `• *Status Terkini:* ${o.status}\n` +
+        `• *Tarif Ongkir:* ${o.shippingFee > 0 ? formatRupiah(o.shippingFee) : "Menunggu konfirmasi"}\n` +
+        `• *Status Pembayaran:* ${o.paymentStatus}\n` +
+        (o.courierName ? `• *Kurir Bertugas:* ${o.courierName}\n` : "") +
+        `\nLacak langsung di website TIKAR dengan nomor resi di atas. Terima kasih!`;
+      window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, "_blank");
+    };
+
+    // Admin Couriers Management
+    function renderAdminCouriers() {
+      const container = document.getElementById("admin-couriers-list");
+      if (!container) return;
+      container.innerHTML = appState.couriers
+        .map(
+          (c) => `
+        <div class="bg-white rounded-2xl border border-cream-300 p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="font-display font-bold text-base text-maroon-950">${escapeHtml(c.name)}</div>
+            <div class="text-xs text-gray-600 mt-0.5">Username: <strong>${escapeHtml(c.username)}</strong> &bull; PIN: <strong>${escapeHtml(c.pin)}</strong></div>
+            <div class="text-xs text-gray-500 mt-0.5">WA: ${escapeHtml(c.wa || "-")}</div>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="editCourier('${c.id}')" class="p-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-maroon-900" title="Edit">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+            <button onclick="deleteCourier('${c.id}')" class="p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700" title="Hapus">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `
+        )
+        .join("");
+    }
+
+    window.saveCourier = async function (e) {
+      e.preventDefault();
+      const editId = document.getElementById("courier-edit-id").value;
+      const name = document.getElementById("courier-name").value.trim();
+      const wa = document.getElementById("courier-wa").value.trim();
+      const username = document.getElementById("courier-username").value.trim();
+      const pin = document.getElementById("courier-pin").value.trim();
+
+      if (editId) {
+        const idx = appState.couriers.findIndex((c) => c.id === editId);
+        if (idx > -1) {
+          appState.couriers[idx] = { ...appState.couriers[idx], name, wa, username, pin };
+        }
+      } else {
+        appState.couriers.push({
+          id: "kurir-" + Date.now(),
+          name,
+          wa,
+          username,
+          pin,
+          active: true
+        });
+      }
+
+      document.getElementById("courier-form").reset();
+      document.getElementById("courier-edit-id").value = "";
+      await persistStateToDatabase();
+      showToast("Data kurir berhasil disimpan.", "success");
+      renderAdminDashboard();
+    };
+
+    window.editCourier = function (id) {
+      const c = appState.couriers.find((item) => item.id === id);
+      if (!c) return;
+      document.getElementById("courier-edit-id").value = c.id;
+      document.getElementById("courier-name").value = c.name;
+      document.getElementById("courier-wa").value = c.wa;
+      document.getElementById("courier-username").value = c.username;
+      document.getElementById("courier-pin").value = c.pin;
+      showToast(`Mengedit data ${c.name}`, "info");
+    };
+
+    window.deleteCourier = async function (id) {
+      appState.couriers = appState.couriers.filter((c) => c.id !== id);
+      await persistStateToDatabase();
+      showToast("Akun kurir dihapus.", "info");
+      renderAdminDashboard();
+    };
+
+    // Customers & Transactions Table
+    function renderAdminCustomersAndTransactions() {
+      const custTable = document.getElementById("admin-customers-table");
+      const trxTable = document.getElementById("admin-transactions-table");
+      if (!custTable || !trxTable) return;
+
+      const customerMap = {};
+      appState.orders.forEach((o) => {
+        const key = sanitizeWaNumber(o.customerWa) || o.customerName;
+        if (!customerMap[key]) {
+          customerMap[key] = { name: o.customerName, wa: o.customerWa, count: 0, totalSpent: 0 };
+        }
+        customerMap[key].count += 1;
+        if (o.status !== "Pesanan ditolak") {
+          customerMap[key].totalSpent += Number(o.shippingFee) || 0;
+        }
+      });
+
+      const customers = Object.values(customerMap);
+      custTable.innerHTML =
+        customers.length === 0
+          ? `<tr><td colspan="5" class="p-4 text-center text-gray-400">Belum ada data pelanggan</td></tr>`
+          : customers
+              .map(
+                (c) => `
+            <tr>
+              <td class="p-3 font-semibold text-maroon-950">${escapeHtml(c.name)}</td>
+              <td class="p-3">${escapeHtml(c.wa)}</td>
+              <td class="p-3">${c.count}x pesanan</td>
+              <td class="p-3 font-semibold">${formatRupiah(c.totalSpent)}</td>
+              <td class="p-3">
+                <a href="https://wa.me/${sanitizeWaNumber(c.wa)}" target="_blank" class="text-emerald-700 font-bold hover:underline text-xs">Chat WA</a>
+              </td>
+            </tr>
+          `
+              )
+              .join("");
+
+      trxTable.innerHTML =
+        appState.orders.length === 0
+          ? `<tr><td colspan="5" class="p-4 text-center text-gray-400">Belum ada riwayat transaksi</td></tr>`
+          : appState.orders
+              .map(
+                (o) => `
+            <tr>
+              <td class="p-3">
+                <div class="font-bold text-maroon-900">${escapeHtml(o.resi)}</div>
+                <div class="text-xs text-gray-400">${formatDateTime(o.createdAt)}</div>
+              </td>
+              <td class="p-3">${escapeHtml(o.customerName)}</td>
+              <td class="p-3">${escapeHtml(o.paymentMethod)}</td>
+              <td class="p-3 font-bold">${formatRupiah(o.shippingFee)}</td>
+              <td class="p-3">
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${
+                  o.paymentStatus === "Sudah Lunas" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
+                }">${escapeHtml(o.paymentStatus)}</span>
+              </td>
+            </tr>
+          `
+              )
+              .join("");
+    }
+
+    // Testimonials Management
+    function renderAdminTestimonials() {
+      const list = document.getElementById("admin-testimonials-list");
+      if (!list) return;
+      list.innerHTML = appState.testimonials
+        .map(
+          (t) => `
+        <div class="bg-white rounded-2xl border border-cream-300 p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div class="font-bold text-maroon-950">${escapeHtml(t.name)} <span class="text-xs font-normal text-gray-500">(${escapeHtml(t.role)})</span></div>
+            <p class="text-xs text-gray-700 mt-1.5">"${escapeHtml(t.text)}"</p>
+          </div>
+          <button onclick="deleteTestimonial('${t.id}')" class="self-end text-xs text-red-600 font-semibold hover:underline">Hapus</button>
+        </div>
+      `
+        )
+        .join("");
+    }
+
+    window.addTestimonial = async function (e) {
+      e.preventDefault();
+      const name = document.getElementById("testi-name").value.trim();
+      const role = document.getElementById("testi-role").value.trim();
+      const text = document.getElementById("testi-text").value.trim();
+      appState.testimonials.unshift({ id: "testi-" + Date.now(), name, role, text });
+      e.target.reset();
+      await persistStateToDatabase();
+      showToast("Testimoni pelanggan ditambahkan.", "success");
+      refreshAllUI();
+    };
+
+    window.deleteTestimonial = async function (id) {
+      appState.testimonials = appState.testimonials.filter((t) => t.id !== id);
+      await persistStateToDatabase();
+      showToast("Testimoni dihapus.", "info");
+      refreshAllUI();
+    };
+
+    // Business Settings & Backup
+    function populateAdminSettingsForm() {
+      const s = appState.settings;
+      document.getElementById("set-wa").value = s.waAdmin || "";
+      document.getElementById("set-hours").value = s.hours || "";
+      document.getElementById("set-address").value = s.address || "";
+      document.getElementById("set-payment-info").value = s.paymentInfo || "";
+      document.getElementById("set-ig").value = s.instagram || "";
+      document.getElementById("set-fb").value = s.facebook || "";
+      document.getElementById("set-admin-user").value = s.adminUser || "admin";
+      document.getElementById("set-admin-pass").value = s.adminPass || "tikar2026";
+    }
+
+    window.saveBusinessSettings = async function (e) {
+      e.preventDefault();
+      appState.settings.waAdmin = document.getElementById("set-wa").value.trim();
+      appState.settings.hours = document.getElementById("set-hours").value.trim();
+      appState.settings.address = document.getElementById("set-address").value.trim();
+      appState.settings.paymentInfo = document.getElementById("set-payment-info").value.trim();
+      appState.settings.instagram = document.getElementById("set-ig").value.trim();
+      appState.settings.facebook = document.getElementById("set-fb").value.trim();
+      appState.settings.adminUser = document.getElementById("set-admin-user").value.trim() || "admin";
+      appState.settings.adminPass = document.getElementById("set-admin-pass").value.trim() || "tikar2026";
+
+      await persistStateToDatabase();
+      showToast("Pengaturan bisnis & keamanan berhasil disimpan!", "success");
+      refreshAllUI();
+    };
+
+    window.handleAdminLogoUpload = function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function (ev) {
+        appState.settings.logoUrl = ev.target.result;
+        await persistStateToDatabase();
+        showToast("Logo baru berhasil diterapkan!", "success");
+        refreshAllUI();
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.resetDefaultLogo = async function () {
+      appState.settings.logoUrl = DEFAULT_LOGO_SRC;
+      await persistStateToDatabase();
+      showToast("Logo dikembalikan ke desain asli TIKAR.", "info");
+      refreshAllUI();
+    };
+
+    window.exportOrdersCSV = function () {
+      const headers = ["Resi", "Tanggal", "Pelanggan", "WhatsApp", "Layanan", "Jemput", "Tujuan", "Barang", "Berat", "Ongkir", "Metode Bayar", "Status Bayar", "Kurir", "Status Pengiriman"];
+      const rows = appState.orders.map((o) => [
+        o.resi,
+        o.createdAt,
+        o.customerName,
+        o.customerWa,
+        o.serviceType,
+        o.pickupAddress,
+        o.destinationAddress,
+        o.itemDescription,
+        o.itemWeight,
+        o.shippingFee,
+        o.paymentMethod,
+        o.paymentStatus,
+        o.courierName,
+        o.status
+      ]);
+      const csv = [headers, ...rows].map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Laporan-Pesanan-TIKAR-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Laporan pesanan CSV berhasil diunduh.", "success");
+    };
+
+    window.exportDatabaseJSON = function () {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Backup-Database-TIKAR-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("File backup JSON berhasil diunduh.", "success");
+    };
+
+    window.importDatabaseJSON = function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function (ev) {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (!imported.orders || !imported.settings) {
+            throw new Error("Format file tidak valid");
+          }
+          appState = imported;
+          await persistStateToDatabase();
+          showToast("Data backup berhasil dipulihkan!", "success");
+          refreshAllUI();
+        } catch (err) {
+          showToast("Gagal memulihkan file backup JSON.", "error");
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    // ==================== DASHBOARD KURIR ====================
+    function getLoggedCourier() {
+      const id = sessionStorage.getItem(SESSION_COURIER_KEY);
+      if (!id) return null;
+      return appState.couriers.find((c) => c.id === id) || null;
+    }
+
+    function checkCourierAuthUI() {
+      const courier = getLoggedCourier();
+      const loginBox = document.getElementById("courier-login-box");
+      const panel = document.getElementById("courier-dashboard-panel");
+      if (courier) {
+        loginBox.classList.add("hidden");
+        panel.classList.remove("hidden");
+        document.getElementById("courier-welcome-name").textContent = `Halo, ${courier.name}`;
+        renderCourierTasks();
+      } else {
+        loginBox.classList.remove("hidden");
+        panel.classList.add("hidden");
+      }
+    }
+
+    window.handleCourierLogin = function (e) {
+      e.preventDefault();
+      const u = document.getElementById("courier-login-user").value.trim();
+      const p = document.getElementById("courier-login-pass").value.trim();
+      const found = appState.couriers.find((c) => c.username === u && c.pin === p);
+      if (found) {
+        sessionStorage.setItem(SESSION_COURIER_KEY, found.id);
+        showToast(`Selamat bertugas, ${found.name}!`, "success");
+        checkCourierAuthUI();
+      } else {
+        showToast("Username atau PIN kurir tidak cocok.", "error");
+      }
+    };
+
+    window.logoutCourier = function () {
+      sessionStorage.removeItem(SESSION_COURIER_KEY);
+      showToast("Anda telah keluar dari Portal Kurir.", "info");
+      checkCourierAuthUI();
+    };
+
+    window.switchCourierTab = function (tab) {
+      currentCourierTab = tab;
+      document.querySelectorAll(".courier-tab-btn").forEach((btn) => {
+        if (btn.dataset.couriertab === tab) {
+          btn.classList.add("bg-maroon-800", "text-white");
+          btn.classList.remove("bg-white", "text-maroon-900", "border", "border-cream-300");
+        } else {
+          btn.classList.remove("bg-maroon-800", "text-white");
+          btn.classList.add("bg-white", "text-maroon-900", "border", "border-cream-300");
+        }
+      });
+      renderCourierTasks();
+    };
+
+    function renderCourierTasks() {
+      const courier = getLoggedCourier();
+      if (!courier) return;
+
+      const myOrders = appState.orders.filter((o) => o.courierId === courier.id && o.status !== "Pesanan ditolak");
+      const activeOrders = myOrders.filter((o) => o.status !== "Pesanan selesai");
+      const doneOrders = myOrders.filter((o) => o.status === "Pesanan selesai");
+
+      document.getElementById("courier-active-count").textContent = activeOrders.length;
+      document.getElementById("courier-done-count").textContent = doneOrders.length;
+
+      const list = currentCourierTab === "aktif" ? activeOrders : doneOrders;
+      const container = document.getElementById("courier-tasks-list");
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-cream-300 p-8 text-center text-gray-500 text-sm">Belum ada tugas pengiriman pada kategori ini.</div>`;
+        return;
+      }
+
+      container.innerHTML = list
+        .map((o) => {
+          let nextActionHtml = "";
+          if (o.status === "Kurir ditugaskan" || o.status === "Pesanan diterima") {
+            nextActionHtml = `<button onclick="advanceCourierStatus('${o.id}', 'Kurir menuju lokasi penjemputan', 'Kurir sedang menuju titik penjemputan barang.')" class="w-full py-3.5 rounded-xl bg-maroon-800 hover:bg-maroon-900 text-white font-bold text-sm shadow-maroon">Terima Tugas & Menuju Penjemputan</button>`;
+          } else if (o.status === "Kurir menuju lokasi penjemputan") {
+            nextActionHtml = `<button onclick="advanceCourierStatus('${o.id}', 'Barang telah dijemput', 'Barang sudah diterima kurir di lokasi penjemputan.')" class="w-full py-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm">Konfirmasi Barang Telah Dijemput</button>`;
+          } else if (o.status === "Barang telah dijemput") {
+            nextActionHtml = `<button onclick="advanceCourierStatus('${o.id}', 'Barang dalam perjalanan', 'Kurir sedang dalam perjalanan mengantar ke tujuan.')" class="w-full py-3.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm">Mulai Pengiriman ke Tujuan</button>`;
+          } else if (o.status === "Barang dalam perjalanan") {
+            nextActionHtml = `<button onclick="advanceCourierStatus('${o.id}', 'Barang telah sampai', 'Kurir telah tiba di lokasi tujuan.')" class="w-full py-3.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-sm">Konfirmasi Barang Telah Sampai</button>`;
+          } else if (o.status === "Barang telah sampai") {
+            nextActionHtml = `
+              <div class="space-y-3 pt-2 border-t border-cream-200">
+                <label class="block text-xs font-bold text-maroon-900">Unggah Foto Bukti Pengiriman (Kamera / Galeri):</label>
+                <input type="file" accept="image/*" capture="environment" onchange="uploadCourierProof(event, '${o.id}')" class="w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-cream-200 file:text-maroon-900 file:font-bold" />
+                ${o.proofImage ? `<img src="${o.proofImage}" alt="Preview Bukti" class="h-36 rounded-xl border border-cream-300 object-contain" />` : ""}
+                <button onclick="completeCourierOrder('${o.id}')" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg">
+                  Selesaikan Pesanan (Pesanan Selesai)
+                </button>
+              </div>
+            `;
+          }
+
+          return `
+          <div class="bg-white rounded-2xl border border-cream-300 p-5 shadow-soft space-y-4">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-cream-200">
+              <div>
+                <span class="font-display font-extrabold text-lg text-maroon-900">${escapeHtml(o.resi)}</span>
+                <span class="ml-2 px-2.5 py-0.5 rounded-full text-xs font-bold bg-maroon-100 text-maroon-800">${escapeHtml(o.status)}</span>
+              </div>
+              <div class="text-right text-xs">
+                <div class="font-bold text-gray-900">${o.shippingFee > 0 ? formatRupiah(o.shippingFee) : "Tarif belum diset"}</div>
+                <div class="text-gray-500">${escapeHtml(o.paymentMethod)}</div>
+              </div>
+            </div>
+
+            <div class="space-y-2.5 text-sm">
+              <div class="p-3 rounded-xl bg-cream-50 border border-cream-200">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase text-maroon-700">1. Lokasi Penjemputan</span>
+                  <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.pickupAddress)}" target="_blank" class="text-xs text-blue-700 font-semibold hover:underline">Buka Maps &rarr;</a>
+                </div>
+                <div class="font-bold text-gray-900 mt-1">${escapeHtml(o.customerName)}</div>
+                <div class="text-gray-700 text-xs sm:text-sm">${escapeHtml(o.pickupAddress)}</div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-cream-50 border border-cream-200">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase text-emerald-700">2. Alamat Tujuan</span>
+                  <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.destinationAddress)}" target="_blank" class="text-xs text-blue-700 font-semibold hover:underline">Buka Maps &rarr;</a>
+                </div>
+                <div class="text-gray-800 text-xs sm:text-sm mt-1">${escapeHtml(o.destinationAddress)}</div>
+              </div>
+
+              <div class="text-xs text-gray-700 bg-cream-100/70 p-3 rounded-xl">
+                <strong>Barang:</strong> ${escapeHtml(o.itemDescription)} (${escapeHtml(o.itemWeight)})
+                ${o.notes ? `<br/><strong>Catatan:</strong> ${escapeHtml(o.notes)}` : ""}
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <a href="https://wa.me/${sanitizeWaNumber(o.customerWa)}?text=${encodeURIComponent(`Halo Kak ${o.customerName}, saya kurir TIKAR untuk resi ${o.resi}.`)}" target="_blank" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center justify-center gap-1.5">
+                <i data-lucide="message-circle" class="w-4 h-4"></i> Hubungi Pelanggan
+              </a>
+            </div>
+
+            ${nextActionHtml}
+          </div>
+        `;
+        })
+        .join("");
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.advanceCourierStatus = async function (orderId, nextStatus, noteText) {
+      const order = appState.orders.find((o) => o.id === orderId);
+      if (!order) return;
+      order.status = nextStatus;
+      order.history.push({
+        status: nextStatus,
+        timestamp: new Date().toISOString(),
+        note: noteText
+      });
+      await persistStateToDatabase();
+      showToast(`Status diperbarui: ${nextStatus}`, "success");
+      renderCourierTasks();
+    };
+
+    window.uploadCourierProof = function (e, orderId) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        // Compress image via canvas so storage stays fast & light
+        const img = new Image();
+        img.onload = async function () {
+          const canvas = document.createElement("canvas");
+          const maxW = 720;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL("image/jpeg", 0.72);
+
+          const order = appState.orders.find((o) => o.id === orderId);
+          if (order) {
+            order.proofImage = compressed;
+            await persistStateToDatabase();
+            showToast("Foto bukti pengiriman berhasil diunggah!", "success");
+            renderCourierTasks();
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.completeCourierOrder = async function (orderId) {
+      const order = appState.orders.find((o) => o.id === orderId);
+      if (!order) return;
+      if (!order.proofImage) {
+        showToast("Mohon unggah foto bukti pengiriman terlebih dahulu.", "error");
+        return;
+      }
+      order.status = "Pesanan selesai";
+      order.history.push({
+        status: "Pesanan selesai",
+        timestamp: new Date().toISOString(),
+        note: "Paket telah diterima & bukti foto serah terima telah diunggah kurir."
+      });
+      await persistStateToDatabase();
+      showToast(`Alhamdulillah! Pesanan ${order.resi} selesai.`, "success");
+      renderCourierTasks();
+    };
+
+    // ==================== REFRESH GLOBAL & BOOTSTRAP ====================
+    function refreshAllUI() {
+      renderServices();
+      renderTestimonials();
+      applyBusinessSettingsToUI();
+      if (currentView === "admin") renderAdminDashboard();
+      if (currentView === "kurir") checkCourierAuthUI();
+      if (currentView === "lacak") {
+        const q = document.getElementById("track-resi-input")?.value.trim();
+        if (q) searchAndRenderTracking(q);
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      document.getElementById("copyright-year").textContent = new Date().getFullYear();
+      loadFromLocalStorage();
+      refreshAllUI();
+      navigateTo("beranda");
+      await initCloudSync();
+    });
+  </script>
+</body>
+</html>
